@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "mock-beam-v1",
+  "purpose": "fixture",
+  "seed": 20261208,
+  "arms": [
+    {
+      "arm_id": "mock-balanced",
+      "backend": "mock",
+      "repo_id": "builtin/beam-fixture",
+      "revision": "mock-v1",
+      "device": "cpu",
+      "dtype": "none",
+      "setting": "balanced"
+    },
+    {
+      "arm_id": "mock-concentrated",
+      "backend": "mock",
+      "repo_id": "builtin/beam-fixture",
+      "revision": "mock-v1",
+      "device": "cpu",
+      "dtype": "none",
+      "setting": "concentrated"
+    }
+  ],
+  "sampling": {"max_new_tokens": 256, "max_context_tokens": 4096, "batch_size": 1, "samples_per_task": 4},
+  "budget": {"wall_seconds_cap": 300, "max_cost_usd": 0},
+  "analysis": {"ks": [1, 2, 4], "bootstrap_seed": 20261208, "bootstrap_replicates": 10000}
+}

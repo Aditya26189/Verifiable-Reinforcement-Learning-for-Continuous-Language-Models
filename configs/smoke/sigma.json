@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "experiment_id": "sigma-instruct-smoke-v1",
+  "purpose": "smoke",
+  "seed": 20261208,
+  "arms": [
+    {
+      "arm_id": "sigma-card-ddim-32",
+      "backend": "sigma_native",
+      "repo_id": "nvidia/Nemotron-Labs-Sigma-3B-instruct",
+      "revision": "82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30",
+      "device": "cuda:0",
+      "dtype": "bfloat16",
+      "setting": "card-ddim-32"
+    }
+  ],
+  "sampling": {"max_new_tokens": 256, "max_context_tokens": 4096, "batch_size": 1, "samples_per_task": 2},
+  "budget": {"wall_seconds_cap": 3300, "max_cost_usd": 0},
+  "analysis": {"ks": [1, 2], "bootstrap_seed": 20261208, "bootstrap_replicates": 10000}
+}
