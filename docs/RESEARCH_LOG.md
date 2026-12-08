@@ -7,3 +7,9 @@
 - Implemented exact procedural beam families and an inference harness with explicit synthetic and native paths. Initialized a separate test environment in this project. [Reproduction](REPRODUCIBILITY.md)
 - Verified 21 tests and the 64-slot synthetic run, including partial export and resume. Cross-checked the legacy paired intervals. [CPU report](EXPERIMENTS/mock-beam-v1/report.md) · [Legacy audit](../legacy/README.md)
 - Staged an audited private notebook and ran the local supervisor preflight. The local runtime lacked CUDA and the previous Kaggle job remained queued. [GPU smoke status](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
+
+## 2026-12-09 IST
+
+- Rebuilt the complete legacy accuracy and material tables from exact grades. The audit reproduced all 27 strict-pass contrasts and traced four count differences to floating-point geometry at the inclusive slenderness limit. All feasible material sets and verdicts matched. [Legacy closure](../legacy/CLOSURE.md)
+- Verified AR readout tensors across the distilled family and reviewed the shared public generation API. Kept the first comparison within the Instruct checkpoint and drafted the G3 estimand and equal-time evaluation. [Checkpoint audit](LITERATURE/sigma-checkpoint-audit.md) · [G3 template](EXPERIMENTS/sigma-development-diagnostic/protocol-template.md)
+- Rechecked the existing Kaggle job at 00:59 IST. Chrome reached Kaggle, and its home page showed a signed-out session. G2 approval is recorded and the notebook remains staged locally. [Smoke status](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
