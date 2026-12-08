@@ -2,7 +2,11 @@
 
 ## P0 and G0
 
-Source review and local inventory are in progress. The local Git project uses the branch `research/continuous-rlvr`. The archive charter is installed at the root and the supplied companion files are in [docs/plan](plan/).
+The static Sigma capability and closest-prior-work audit is complete for the smoke target. Runtime compatibility is G2. The local Git branch is `research/continuous-rlvr`. The first verified code commit is `3958be34026de6bcd171f5104a90eeda6850d7df`.
+
+- [Pinned source and sampler audit](LITERATURE/sigma-capabilities.md)
+- [Competing work and proposed diagnostic](LITERATURE/index.md)
+- [Legacy inputs and exact regrade](../legacy/README.md)
 
 ## Resources
 

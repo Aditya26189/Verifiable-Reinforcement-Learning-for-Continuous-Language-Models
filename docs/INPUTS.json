@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0",
+  "inventory_date": "2026-12-08",
+  "workspace_inputs": [
+    {
+      "path": "../SIGMA_RESEARCH_AGENT_PACK (1).zip",
+      "role": "research-charter",
+      "bytes": 42546,
+      "sha256": "430cf653476f7b21a147dedb4e7ec7006afa3136fac04d001f146ed92dd86fec",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true,
+      "archive_member_count": 8,
+      "pinned_members": []
+    },
+    {
+      "path": "../eval.ipynb",
+      "role": "legacy-sft-evaluation-notebook",
+      "bytes": 706794,
+      "sha256": "fced091ff6848919ed9ecd1739aaf7ec004cdbd6f53ab0fe4f5bc0b4561c42f0",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true
+    },
+    {
+      "path": "../verifier_rl_illustrated_beginner_research_guide.pdf",
+      "role": "legacy-guide",
+      "bytes": 147497,
+      "sha256": "7c8fc870384053e6721d3893c94323b57e31ca6e19c19100445fe7747374be52",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true
+    },
+    {
+      "path": "../verifier_rl_SFT_seed5_EVAL_ONLY_RESULTS (1).zip",
+      "role": "legacy-sft-archive",
+      "bytes": 33970393,
+      "sha256": "1841aec470297d42f349181aa69acfc4519323ecb9acd4343f42ea34b4680f6b",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true,
+      "archive_member_count": 17,
+      "pinned_members": [
+        {
+          "name": "train_state/sft_seed5_final_lora/adapter_model.safetensors",
+          "bytes": 36981464,
+          "sha256": "39f57c9be7a370843c2d057bb6a9e5ef4cf538f4aa396a9f49e62b07cb22b633"
+        }
+      ]
+    },
+    {
+      "path": "../run rest.zip",
+      "role": "legacy-replication-archive",
+      "bytes": 135891482,
+      "sha256": "fbbf46c940bb71a02d56b6cdb9121e60aa7c7755689a867e57708bd0b5222719",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true,
+      "archive_member_count": 89,
+      "pinned_members": [
+        {
+          "name": "logs/v4_s4/final_lora/adapter_model.safetensors",
+          "bytes": 36981464,
+          "sha256": "91c9b4894a0ae503fbf907843b2e937ece6fb7fa2321c4233c155c5981e42514"
+        },
+        {
+          "name": "logs/v4_s5/final_lora/adapter_model.safetensors",
+          "bytes": 36981464,
+          "sha256": "1776552a035188dee43bd2f63b719c436c7df374fff66749df20468343713e62"
+        }
+      ]
+    },
+    {
+      "path": "../.kaggle-stage/smoke-kernel/verifier_rl_HELDOUT_ID_OOD_Kaggle_v2.ipynb",
+      "role": "legacy-frozen-notebook",
+      "bytes": 41579,
+      "sha256": "70ba86f4a9fffcde40603a7e5bbdb30fc405fabcdb2c546aa14d7037cbfb3941",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true
+    },
+    {
+      "path": "../.kaggle-stage/full-output/verifier_rl_HELDOUT_RESULTS.zip",
+      "role": "legacy-frozen-evaluation",
+      "bytes": 2375476,
+      "sha256": "fa6424a895007a12038455020df6f61e244ec1c1d02fb48ed086708876e2b4d1",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true,
+      "archive_member_count": 2415,
+      "pinned_members": []
+    },
+    {
+      "path": "../verifier_rl_generated_beam_evidence.zip",
+      "role": "legacy-generated-beam-audit",
+      "bytes": 3705711,
+      "sha256": "74377972ee7ae6f66fd8bdd30cd0c2975e581dba0672578475e7838eecb6c1df",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true,
+      "archive_member_count": 75,
+      "pinned_members": []
+    },
+    {
+      "path": "../verifier_study/beam.py",
+      "role": "exact-beam-oracle",
+      "bytes": 6280,
+      "sha256": "697edeb3f72dc8954c7137c9fba9144693ab178d6c79632dc898ea380b16481c",
+      "access": "user workspace",
+      "redistribution": "unreviewed",
+      "available": true
+    }
+  ],
+  "model_revisions": [
+    {
+      "repo_id": "nvidia/Nemotron-Labs-Sigma-3B-instruct",
+      "revision": "82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30",
+      "local_assets": "reviewed configuration and Python source, public weight hashes recorded; shards not downloaded",
+      "license": "NVIDIA Nemotron Open Model License"
+    }
+  ]
+}
