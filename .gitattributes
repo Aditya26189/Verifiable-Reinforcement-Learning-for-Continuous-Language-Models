@@ -1,0 +1,2 @@
+* text=auto eol=lf
+src/continuous_rlvr/_beam.py -text

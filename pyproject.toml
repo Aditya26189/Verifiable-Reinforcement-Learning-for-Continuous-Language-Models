@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "continuous-rlvr"
+version = "0.1.0"
+description = "Reproducible evaluation of continuous language generation with exact verifiers"
+requires-python = ">=3.11,<3.13"
+dependencies = []
+
+[project.scripts]
+crl = "continuous_rlvr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -p no:cacheprovider"
+markers = ["gpu: requires a supported GPU and the reviewed local model snapshot"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["src/continuous_rlvr/_beam.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
