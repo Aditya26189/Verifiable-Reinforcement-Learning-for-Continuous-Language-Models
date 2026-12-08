@@ -1,0 +1,2 @@
+# Torch 2.11.0 with CUDA comes from the selected GPU image.
+transformers==5.17.0

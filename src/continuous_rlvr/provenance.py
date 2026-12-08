@@ -59,7 +59,14 @@ def runtime_identity(probe_gpu: bool) -> dict[str, Any]:
     }
     if not probe_gpu:
         return runtime
-    for name in ("torch", "transformers", "accelerate", "safetensors", "huggingface-hub"):
+    for name in (
+        "torch",
+        "transformers",
+        "accelerate",
+        "safetensors",
+        "tokenizers",
+        "huggingface-hub",
+    ):
         try:
             runtime[name] = importlib.metadata.version(name)
         except importlib.metadata.PackageNotFoundError:
@@ -75,6 +82,8 @@ def runtime_identity(probe_gpu: bool) -> dict[str, Any]:
         return runtime
     runtime["cuda"] = torch.version.cuda
     if torch.cuda.is_available():
+        runtime["cudnn"] = torch.backends.cudnn.version()
+        runtime["sigma_allows_cudnn_sdpa"] = os.environ.get("SIGMA_HF_ALLOW_CUDNN_SDPA") == "1"
         for index in range(torch.cuda.device_count()):
             properties = torch.cuda.get_device_properties(index)
             with torch.cuda.device(index):

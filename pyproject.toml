@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "continuous-rlvr"
 version = "0.1.0"
 description = "Reproducible evaluation of continuous language generation with exact verifiers"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = []
 
 [project.scripts]

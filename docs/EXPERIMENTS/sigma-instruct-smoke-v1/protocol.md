@@ -1,0 +1,7 @@
+# Sigma Instruct inference smoke
+
+Purpose is executable compatibility. Use one CUDA device with native BF16, the immutable Sigma revision in [the config](../../../configs/smoke/sigma.json), batch size one, the official DDIM-32 arguments, and the tokenizer's unmodified chat template with thinking disabled. The source wrapper logs the resolved gamma endpoints. Keep up to 256 generated tokens including complete denoising blocks within a 4096 context. Require exact prefix preservation and retain all generated IDs. Score only the decoded response before the first tokenizer EOS and count generated waste after it.
+
+Use the model card's arithmetic prompt twice under identical seed 20261208 and check equality of the raw IDs. Treat this as a probe outside the dataset. Freeze eight synthetic beam tasks from four paired families with two independent completions per task. Use two switch families and two sham controls. This is a smoke sample, regardless of the correctness count. Pass the gate only with a hash-verified snapshot and real output, observed dtype and memory, synchronized timing, finite sampled encoder and head outputs, exact NFE and no silent truncation or skipped slots.
+
+The allocation limit is one GPU-hour, including download, load and export. Stop inference before the deadline and preserve partial artifacts. The initial project-wide ceiling stays at ten GPU-hours and USD 0. Use smoke time and validity rates to decide if a complete diagnostic panel is feasible. The current freeze does not authorize training.
