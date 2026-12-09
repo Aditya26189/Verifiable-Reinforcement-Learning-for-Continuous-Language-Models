@@ -10,9 +10,9 @@ The run freezes config, protocol, canonical tasks, draw schedule, source commit 
 
 ## Native inference on an authorized Linux GPU
 
-- Use one assigned CUDA device with NVIDIA compute capability 8.0 or higher and native BF16 reported by PyTorch with emulation disabled. An A100 or H100 is preferred. A 24 GB L4, A10, A10G, RTX 3090 or RTX 4090 is a candidate. Peak VRAM and the smallest successful configuration remain G2 measurements. [Pinned model card](https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B-instruct/tree/82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30)
+- Use one assigned CUDA device with NVIDIA compute capability 8.0 or higher and native BF16 reported by PyTorch with emulation disabled. The A100 run peaked at 7.38 GiB reserved. Fit and performance on the 24 GB candidates still require measurement. [Pinned model card](https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B-instruct/tree/82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30) · [Native G2 evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
 - Prepare Python 3.11–3.13, CUDA-enabled Torch 2.11.0 with a compatible driver, and Transformers 5.17.0 from [the dependency pin](../requirements-gpu.txt). Allow approximately 7.7 GB for model shards plus space for dependency caches and evidence. Confirm permitted Hugging Face access for the pinned public snapshot.
-- Request one free GPU slot. Cap the next allocation at 3300 seconds including setup and export, within the cumulative one-hour G2 and ten-GPU-hour inference limits. On a cluster, run the commands inside an approved single-GPU compute allocation and use the site's wall-time control.
+- Request a single-GPU allocation within the relevant protocol cap. On a cluster, use the site's wall-time control. G2.5 proposes 1320 seconds including setup and export. [Compute ledger](BUDGET.md)
 
 ### Portable G2 bundle
 
@@ -50,6 +50,45 @@ Retrieve `sigma_smoke.zip` or any partial ZIP, `preflight.json` and `allocation-
 ```bash
 PYTHONPATH=src python -m continuous_rlvr.cli verify --archive evidence/sigma_smoke.zip
 ```
+
+## Calibration on an authorized host
+
+The G2.5 source package is `runs/sigma-g25-portable.zip`. It contains the pinned source and the already frozen 64-slot plan. Its SHA-256 is `1e849c84dbecfa37cc8bee45a6bf084d0e8e2d82916537e47e11aaf800d5d7fe`. Verify the bundle before extracting it into a fresh directory. On the validated Runpod image, use the inherited-Torch virtual environment described above. Install dependencies before allocation where possible. [Source and run hashes](EXPERIMENTS/sigma-g25-calibration-v1/frozen/artifacts.json)
+
+```bash
+printf '%s  %s\n' '1e849c84dbecfa37cc8bee45a6bf084d0e8e2d82916537e47e11aaf800d5d7fe' \
+  'sigma-g25-portable.zip' | sha256sum --check &&
+  python -m zipfile -e sigma-g25-portable.zip sigma-g25
+```
+
+Run from the extracted directory with the pinned CUDA stack. Start the allocation timer at provisioning. Reserve time to copy the verified outputs and terminate the allocation. The inference cap is 720 seconds. If the remaining allocation cannot fit inference and export, preserve the completed slots and close the allocation. [Frozen protocol](EXPERIMENTS/sigma-g25-calibration-v1/protocol.md)
+
+```bash
+set -eu
+export PYTHONPATH="$PWD/src"
+export CRL_BUNDLED_COMMIT=a480adde5e857041d5c63fa9d3f11ac675ccbcec
+python -m continuous_rlvr.cli doctor --out preflight.json
+python -c 'from continuous_rlvr.provenance import runtime_identity; from continuous_rlvr.sigma import check_hardware; check_hardware(runtime_identity(probe_gpu=True))'
+python -m continuous_rlvr.cli fetch-sigma --out snapshot
+python -m continuous_rlvr.cli doctor --config run/config.json --snapshot snapshot
+status=0
+timeout --signal=INT --kill-after=10s 720s \
+  python -m continuous_rlvr.cli infer --run-dir run --snapshot snapshot || status=$?
+python -m continuous_rlvr.cli export --run-dir run --out sigma-g25-results.zip
+python -m continuous_rlvr.cli verify --archive sigma-g25-results.zip
+test "$status" -eq 0
+python -m continuous_rlvr.cli report --run-dir run --out analysis
+```
+
+Retain the raw ZIP, preflight, allocation receipt, teardown confirmation and provider debit. Verify the downloaded ZIP locally before extracting. The portable plan and archive round trip passed on CPU.
+
+```sh
+crl verify --archive sigma-g25-results.zip &&
+  python -m zipfile -e sigma-g25-results.zip sigma-g25-returned &&
+  crl report --run-dir sigma-g25-returned --out sigma-g25-analysis
+```
+
+The final arm comparison requires all 64 draws. Preserve the partial archive and its completed-slot count if the allocation ends early.
 
 ## Kaggle staging
 
