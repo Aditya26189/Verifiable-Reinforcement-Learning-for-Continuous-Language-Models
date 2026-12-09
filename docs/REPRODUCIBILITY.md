@@ -8,17 +8,11 @@ The exact cantilever oracle is a byte-identical copy of the parent project's `ve
 
 The run freezes config, protocol, canonical tasks, draw schedule, source commit and package fingerprint. Completed slots are individually written before being published atomically. The journal retains interrupted and failed attempts, while resume checks frozen inputs, slot seeds and runtime fingerprint. Freeze and archive digests cover separate canonical content. The ZIP verifier accepts only expected filenames and independently regrades raw completion text.
 
-## Native inference on a compatible GPU
+## Native inference on an authorized Linux GPU
 
-The candidate runtime is CUDA Torch 2.11.0 with Transformers 5.17.0. The prior Kaggle image supplied Torch 2.11.0+cu130. Actual Sigma compatibility remains a smoke outcome. Free disk must accommodate approximately 7.7 GB of model shards, library caches and output. The wrapper reads public pinned files with no HF authentication and applies the source and weight hashes before loading. Preserve the commit and local snapshot paths for resume.
-
-Run the next command on a single native-BF16 GPU after installing the [GPU dependency pin](../requirements-gpu.txt) on that machine. This is a planned GPU command. The CPU preflight and budget stop were tested locally.
-
-```powershell
-python scripts/run_sigma_smoke.py --snapshot inputs/sigma-82ec3a7 --out runs/sigma-gpu-smoke
-```
-
-Expected outputs are `preflight.json`, an allocation receipt, `run/` with the frozen manifest and raw results, `sigma_smoke_partial.zip` after two completed slots, and `sigma_smoke.zip`. A complete run produces a report. The preflight returns code 4 when the device or runtime stack is unsupported. The supervisor reserves export time and kills any step that exceeds the remaining wall allotment. The notebook adds an outer platform timeout to cover setup.
+- Use one assigned CUDA device with NVIDIA compute capability 8.0 or higher and native BF16 reported by PyTorch with emulation disabled. An A100 or H100 is preferred. A 24 GB L4, A10, A10G, RTX 3090 or RTX 4090 is a candidate. Peak VRAM and the smallest successful configuration remain G2 measurements. [Pinned model card](https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B-instruct/tree/82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30)
+- Prepare Python 3.11–3.13, CUDA-enabled Torch 2.11.0 with a compatible driver, and Transformers 5.17.0 from [the dependency pin](../requirements-gpu.txt). Allow approximately 7.7 GB for model shards plus space for dependency caches and evidence. Confirm permitted Hugging Face access for the pinned public snapshot.
+- Request one free GPU slot. Cap the next allocation at 3300 seconds including setup and export, within the cumulative one-hour G2 and ten-GPU-hour inference limits. On a cluster, run the commands inside an approved single-GPU compute allocation and use the site's wall-time control.
 
 ### Portable G2 bundle
 
@@ -31,18 +25,29 @@ git archive --format=zip --output=sigma-g2-frozen-source.zip \
   docs/EXPERIMENTS/sigma-instruct-smoke-v1/protocol.md
 ```
 
-On an authorized Linux host, prepare the pinned CUDA stack before allocation where possible. Use a single native-BF16 GPU and cap the allocation at 3300 s including setup. Shorten the supervisor allowance if setup leaves less time. The existing supervisor checks native BF16 and the stack before fetching weights.
+Verify and unpack the bundle and install the Transformers pin before allocating the GPU where possible. Torch with CUDA must already be installed in the selected environment.
 
 ```bash
-python -m zipfile -e sigma-g2-frozen-source.zip sigma-g2
-cd sigma-g2
+printf '%s  %s\n' 'd063d050897b7556ab9c915000e0783e6154d4bac67136e795edc19fdce33536' \
+  'sigma-g2-frozen-source.zip' | sha256sum --check &&
+  python -m zipfile -e sigma-g2-frozen-source.zip sigma-g2 &&
+  cd sigma-g2 &&
+  python -m pip install -r requirements-gpu.txt
+```
+
+In the GPU allocation, shorten the supervisor allowance if setup spent part of the budget. The existing supervisor records the hardware and checks native BF16 and the runtime pins before fetching weights. Exit code 4 indicates an unsupported device or stack.
+
+```bash
 CRL_BUNDLED_COMMIT=941d2a429d90384d57f4e2ccef087cda88530032 \
   python scripts/run_sigma_smoke.py --snapshot inputs/sigma-82ec3a7 \
   --out evidence --wall-seconds 3200
-PYTHONPATH=src python -m continuous_rlvr.cli verify --archive evidence/sigma_smoke.zip
 ```
 
-Transfer the raw archive and the preflight and allocation receipts back for independent verification. The extracted bundle compiled locally and its CPU preflight returned 4 before fetching the snapshot.
+Retrieve `sigma_smoke.zip` or any partial ZIP, `preflight.json` and `allocation-receipt.json`. Regrade the returned ZIP in a separate environment against the frozen source. A partial archive remains evidence of the completed slots. The extracted bundle compiled locally and its CPU preflight returned 4 before fetching the snapshot.
+
+```bash
+PYTHONPATH=src python -m continuous_rlvr.cli verify --archive evidence/sigma_smoke.zip
+```
 
 ## Kaggle staging
 

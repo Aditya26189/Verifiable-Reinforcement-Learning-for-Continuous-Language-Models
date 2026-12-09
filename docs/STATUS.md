@@ -1,6 +1,6 @@
 # Project status
 
-Updated 9 December 2026, 13:07 IST. Branch `research/continuous-rlvr`. Frozen source commit `941d2a429d90384d57f4e2ccef087cda88530032`.
+Updated 9 December 2026 IST. Branch `research/continuous-rlvr`. Frozen source commit `941d2a429d90384d57f4e2ccef087cda88530032`.
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
@@ -21,6 +21,8 @@ The pinned Instruct release lacks AR weights. Ten other Sigma exports ship them,
 The older job returned `COMPLETE` at 11:15 IST. Kaggle acknowledged cancellation of `adityasingh26189/verifier-rl-sigma-instruct-bf16-smoke/2` by 12:31 IST, and the latest notebook status confirmed it. The terminal collector ended. The metadata audit found no outgoing image pin. Kaggle's L4 access is limited to specific competitions. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) · [Kaggle accelerator policy](https://www.kaggle.com/product-announcements/735239)
 
 The next execution requires one authorized free native-BF16 device. The portable ZIP at `runs/sigma-g2-portable/sigma-g2-frozen-source.zip` matches the original v2 source archive byte-for-byte. Its existing supervisor exited 4 on local CPU before fetching weights. [Portable execution](REPRODUCIBILITY.md#portable-g2-bundle)
+
+The immediate access request is a faculty-supervised slot on an independently managed lab workstation. IIT Kharagpur's 30 November notice lists the central DGX H100 cluster as temporarily unavailable, with a restoration update pending. Its account guide routes student applications through a faculty sponsor. Lab availability and personal eligibility remain to be confirmed. [DGX notice](https://hpc.iitkgp.ac.in/notice) · [HPC access guide](https://hpc.iitkgp.ac.in/HPC-App-Quick-Start-Guide)
 
 ## Resources
 
