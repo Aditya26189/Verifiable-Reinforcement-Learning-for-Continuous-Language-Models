@@ -1,13 +1,14 @@
 # Project status
 
-Updated 9 December 2026, 20:06 IST. Branch `research/continuous-rlvr`. Frozen source commit `941d2a429d90384d57f4e2ccef087cda88530032`.
+Updated 9 December 2026 IST. Branch `research/continuous-rlvr`. The G2.5 execution bundle uses source commit `a480adde5e857041d5c63fa9d3f11ac675ccbcec`.
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | G0 source and security | PASS for the pinned smoke target | [Model and source audit](LITERATURE/sigma-capabilities.md), [competing work](LITERATURE/index.md), [input hashes](INPUTS.json) |
 | G1 CPU infrastructure | PASS | Clean editable installation, 21 passing tests, Ruff checks, 85% CPU-path statement coverage, and [64 independently regraded fixture completions](EXPERIMENTS/mock-beam-v1/report.md) |
 | G2 native GPU smoke | PASS | The pinned checkpoint ran in native BF16 on one A100. All 16 archived generations independently regraded. Median synchronized wall time was 6.397 s and peak allocated GPU memory was 7.307 GiB. The frozen strict outcome was 0/16. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
-| G3 inference diagnostic | NOT_STARTED | Fresh calibration families should measure format adherence, exact sizing success and both recipes' throughput before freezing the paired comparison. [Protocol template](EXPERIMENTS/sigma-development-diagnostic/protocol-template.md) |
+| G2.5 baseline calibration | FROZEN | 16 tasks, eight families and 64 slots. The plan and portable bundle verified locally. Zero calibration generations. [Frozen manifests](EXPERIMENTS/sigma-g25-calibration-v1/frozen/freeze.json) |
+| G3 inference diagnostic | HOLD | The paired diagnostic depends on exact sizing success in fresh calibration families and sufficient eligible recovery draws. [Decision](EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
 | G4–G6 training and replication | NOT_STARTED | The first intervention awaits a diagnostic result and authorized training compute. |
 
 ## Verified evidence
@@ -24,4 +25,8 @@ For later free allocations, a faculty-supervised lab workstation remains a candi
 
 ## Resources
 
+The next execution is the frozen G2.5 bundle on one authorized native-BF16 GPU. The previous spending approval covered the completed G2 smoke. G2.5 has no paid allocation. [Calibration procedure](REPRODUCIBILITY.md#calibration-on-an-authorized-host)
+
 Runpod's final account check showed no project Pods and a cumulative USD 0.25155 debit for the approved G2 work. The ledger reserves 0.20 GPU-hours for the three allocated Pods and timing margin, leaving 9.80 GPU-hours in the inference ceiling. [Budget ledger](BUDGET.md)
+
+Local verification passed 24 tests and the README's 64-slot CPU round trip. The archived G2 run regraded 16/16. The portable G2.5 source fingerprint, prompts and schedule matched the committed freeze. [Evidence inventory](EVIDENCE.md)

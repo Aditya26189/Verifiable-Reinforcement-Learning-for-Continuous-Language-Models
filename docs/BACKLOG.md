@@ -1,6 +1,6 @@
 # Gated research tasks
 
-1. **G2 native smoke.** Run one supported BF16 device through the frozen public checkpoint probe and scheduled fixture. Verify raw IDs, seed parity, forward counts, synchronized time and peak memory.
-2. **G3 diagnostic freeze.** Use smoke throughput and parse results to set a complete paired dev panel. Decide between two Sigma presets and an independently pinned AR reference with explicit cross-model limits. Freeze budget, estimands, baselines and run IDs before outcomes.
-3. **G3 compute and transfer.** Apply a matched-time schedule and prespecified family uncertainty. Decide whether a second finite domain is worth a replication. Treat pointwise intervals as descriptive until a confirmatory multiplicity strategy is frozen.
+1. **G2.5 baseline calibration.** Run the frozen 64 draws on one authorized native-BF16 GPU. Independently regrade both prompt formats and the shared physics outcome. [Frozen protocol](EXPERIMENTS/sigma-g25-calibration-v1/protocol.md)
+2. **G3 diagnostic freeze.** Open after G2.5 demonstrates enough exact sizing success and the planned panel fits the recovery target. Freeze the within-checkpoint comparison on distinct development families.
+3. **Mechanistic parity and transfer.** Test a small trace on matched seeds after ordinary calibration. Use fresh families for any claim about trajectory readouts or transfer. [Trace readiness](EXPERIMENTS/sigma-g25-calibration-v1/trace-readiness.md)
 4. **G4 and beyond.** Derive and check one objective only if G3 identifies a transferable weakness. Training and publication-scale work require separate authorization.
