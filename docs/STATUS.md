@@ -1,12 +1,12 @@
 # Project status
 
-Updated 2026-12-08T19:29:14Z (9 December, 00:59 IST). Branch `research/continuous-rlvr`. Last verified code commit `fc50c96698a388350c650f9bac8d3df9f096d5d4`.
+Updated 9 December 2026, 12:06 IST. Branch `research/continuous-rlvr`. The retry launcher is `941d2a429d90384d57f4e2ccef087cda88530032` and the frozen inference files match the original staged payload byte-for-byte.
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | G0 source and security | PASS for the pinned smoke target | [Model and source audit](LITERATURE/sigma-capabilities.md), [competing work](LITERATURE/index.md), [input hashes](INPUTS.json) |
 | G1 CPU infrastructure | PASS | Clean editable installation, 21 passing tests, Ruff checks, 85% CPU-path statement coverage, and [64 independently regraded fixture completions](EXPERIMENTS/mock-beam-v1/report.md) |
-| G2 native GPU smoke | BLOCKED | The researcher approved the existing one-hour smoke. The local runtime lacks CUDA and the existing Kaggle job remains queued. [Smoke status](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
+| G2 native GPU smoke | BLOCKED | Version 1 failed its accelerator guard on the CPU image. Version 2 was still queued after 41 minutes. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | G3 inference diagnostic | NOT_STARTED | The [protocol template](EXPERIMENTS/sigma-development-diagnostic/protocol-template.md) specifies the estimand, controls, timing and decision criteria. Freeze throughput-dependent settings after real smoke. |
 | G4–G6 training and replication | NOT_STARTED | The first intervention awaits a diagnostic result and authorized training compute. |
 
@@ -16,16 +16,12 @@ The legacy held-out ZIP has 2,400 scheduled draws. The exact audit reproduced al
 
 The pinned Instruct release lacks AR weights. Ten other Sigma exports ship them, but the audited public API supplies diffusion and greedy speculative execution. The first diagnostic therefore compares inference recipes on the same Instruct checkpoint. External AR comparisons confound the decoding mechanism with checkpoint and training differences. [Checkpoint audit](LITERATURE/sigma-checkpoint-audit.md) · [Comparison decision](DECISIONS/ADR-0004-keep-within-sigma.md)
 
-## Blocker and next command
+## Current Kaggle job
 
-The exact terminal status was `QUEUED` at 00:59 IST on 9 December. The status interface provided no cancellation session ID. The reopened Chrome tab reached Kaggle and the site showed a signed-out session. The watcher remains active for the old experiment and the one-job slot remains occupied.
+The older job returned `COMPLETE` at 11:15 IST. The exact Sigma job is `adityasingh26189/verifier-rl-sigma-instruct-bf16-smoke/2`. A read-only terminal collector is monitoring that version for up to six hours and verifies any returned archive. Chrome reached the private run page, which was unavailable while signed out. The terminal status response supplies no session ID for cancellation. [Kaggle cancellation documentation](https://www.kaggle.com/docs/mcp)
 
-The private notebook bundle is staged at `runs/kaggle-sigma-smoke`. Once the existing job is terminal and a compatible authorized free slot is available, use the one-hour Kaggle command in [Reproducibility](REPRODUCIBILITY.md#kaggle-staging). For another already authorized compatible device, the direct command is:
-
-```powershell
-python scripts/run_sigma_smoke.py --snapshot inputs/sigma-82ec3a7 --out runs/sigma-gpu-smoke
-```
+The manual step is to sign in to Kaggle in Chrome as `adityasingh26189` and open the private Sigma notebook's version 2 run panel. If it still reads **Queued**, use its **Stop Session** control and wait for terminal status before opening another session. If it is already running, let the collector finish. Once the slot is free, inspect **Settings → Accelerator** for an enabled single free native-BF16 device, such as L4 or A100. This is the prerequisite for a further launch. [Private Sigma notebook](https://www.kaggle.com/code/adityasingh26189/verifier-rl-sigma-instruct-bf16-smoke) · [Kaggle notebook settings](https://www.kaggle.com/docs/notebooks)
 
 ## Resources
 
-Sigma used 0 of 10 GPU-hours and USD 0. The proposed first smoke uses at most one GPU-hour. Time, memory, compatibility and pass rates remain unmeasured. [Budget ledger](BUDGET.md)
+Kaggle still reported 13.25 free GPU-hours on the account. Sigma shows zero measurable GPU debit. The live v2 cap is 3300 s within the one-hour smoke ceiling. G3 sample count and time allowances await an independently verified native archive. [Budget ledger](BUDGET.md)

@@ -7,6 +7,6 @@
 | Paid compute | USD 0 | USD 0 | USD 0 |
 | Post-training | No allocation | 0 | Await G3 and authorization |
 
-The researcher approved the staged one-GPU-hour G2 smoke on 9 December 2026 IST. Sigma has consumed zero GPU allocation. On the same date the Kaggle account reported 13.57 free GPU hours remaining and the existing Verifier-RL job still occupied the single-job queue. The account quota measures remaining hours, while L4 availability is a separate platform condition.
+The researcher approved the one-GPU-hour G2 smoke. The legacy job completed before Sigma was submitted on 9 December 2026 IST. Kaggle reported 13.25 GPU hours remaining both before and after the v1 failure. This is zero measurable debit at the displayed precision. Version 1 reported the CPU image and ended before loading the model. Its notebook log spans 26.195 s of platform wall time.
 
-The runner records elapsed allocation for its own launch and reserves time for exporting incomplete evidence. Add platform startup time and any failed allocation in the ledger before scheduling another run. Sigma wall time by task, GPU memory, and the cost of a full panel are pending real smoke measurements.
+The v2 single-L4 request has a 3300 s platform cap. This keeps a 300 s margin within the cumulative smoke ceiling for failed setup and platform accounting. At 12:02 IST on 9 December the account still showed 13.25 GPU hours remaining, with v2 queued and its actual device allocation pending. The same decimally rounded quota applies to both attempts. Account quota, actual allocation, cold load and per-task CUDA time will be recorded separately.
