@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 from typing import Any
 
+from .calibration import calibration_verdict
 from .metrics import mode_metrics, paired_interval, pass_at_k, quantile
 from .run import Run, require_complete
 from .tasks import grade
@@ -142,8 +143,98 @@ def _counterfactuals(run: Run, arm: str, groups: dict) -> dict[str, Any]:
     return {name: dict(counts) for name, counts in sorted(summaries.items())}
 
 
+def _calibration_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    verdicts = [row["calibration"] for row in rows]
+    materials = Counter(
+        v["selected_material"] for v in verdicts if v["selected_material"] is not None
+    )
+    designs = [v["design"] for v in verdicts if v["design"] is not None]
+    geometry = Counter((d["width"], d["height"]) for d in designs)
+    return {
+        "draws": len(rows),
+        **{
+            key: sum(bool(verdict[key]) for verdict in verdicts)
+            for key in (
+                "format_compliant",
+                "schema_extractable",
+                "domain_valid",
+                "material_feasible",
+                "physical_pass",
+                "format_specific_pass",
+                "historical_strict_pass",
+            )
+        },
+        "families_with_physical_pass": len(
+            {row["family_id"] for row in rows if row["calibration"]["physical_pass"]}
+        ),
+        "violations": dict(sorted(Counter(tag for v in verdicts for tag in v["failures"]).items())),
+        "distinct_designs": len({(d["material"], d["width"], d["height"]) for d in designs}),
+        "material_counts": dict(sorted(materials.items())),
+        "material_denominator": sum(materials.values()),
+        "dominant_material_share": max(materials.values()) / sum(materials.values())
+        if materials
+        else None,
+        "geometry_mm_counts": {f"{b}x{h}": n for (b, h), n in sorted(geometry.items())},
+        "geometry_denominator": len(designs),
+        "dominant_geometry_share": max(geometry.values()) / len(designs) if designs else None,
+    }
+
+
+def _evaluate_calibration(run: Run) -> dict[str, Any]:
+    by_arm = {}
+    draws = []
+    for arm in run.config.arms:
+        records = [
+            run.records[slot.slot_id] for slot in run.slots.values() if slot.arm_id == arm.arm_id
+        ]
+        scores = []
+        subgroups = defaultdict(list)
+        for row in records:
+            slot = row["slot"]
+            task = run.tasks[slot["task_id"]]
+            score = {
+                "slot_id": slot["slot_id"],
+                "task_id": task.task_id,
+                "family_id": task.family_id,
+                "arm_id": arm.arm_id,
+                "stratum": task.stratum,
+                "case": task.case,
+                "calibration": calibration_verdict(task, row["generation"]["response"], arm.arm_id),
+            }
+            scores.append(score)
+            subgroups[f"{task.stratum}/{task.case}"].append(score)
+        draws.extend(scores)
+        visible = sorted(row["generation"]["completion_tokens"] for row in records)
+        raw = sorted(len(row["generation"]["raw_token_ids"]) for row in records)
+        by_arm[arm.arm_id] = {
+            **_calibration_counts(scores),
+            "strata": {key: _calibration_counts(group) for key, group in sorted(subgroups.items())},
+            "length": {
+                "visible_tokens_p50": quantile(visible, 0.5),
+                "visible_tokens_p95": quantile(visible, 0.95),
+                "raw_tokens_p50": quantile(raw, 0.5),
+                "raw_tokens_p95": quantile(raw, 0.95),
+            },
+            "compute": _compute(records),
+        }
+    return {
+        "schema_version": "1.0",
+        "analysis_revision": "paired-calibration-v1",
+        "run_sha256": run.run_sha256,
+        "commit": run.freeze["source"]["commit"],
+        "purpose": "calibration",
+        "synthetic": False,
+        "complete": len(run.records),
+        "planned": len(run.slots),
+        "per_arm": by_arm,
+        "per_draw": draws,
+    }
+
+
 def evaluate(run: Run) -> dict[str, Any]:
     require_complete(run)
+    if run.config.purpose == "calibration":
+        return _evaluate_calibration(run)
     groups = _groups(run)
     tasks = [_metrics(run, arm, task, rows) for (arm, task), rows in groups.items()]
     by_arm = {}
@@ -211,6 +302,36 @@ def evaluate(run: Run) -> dict[str, Any]:
 
 
 def markdown(summary: dict[str, Any]) -> str:
+    if summary["purpose"] == "calibration":
+        lines = [
+            "# Sigma baseline calibration",
+            "",
+            f"Independently regraded {summary['complete']}/{summary['planned']} scheduled completions.",
+            "",
+            "| Arm | Draws | Format | Extractable | Domain valid | Viable material | Physical pass | Format-specific strict pass | Historical strict pass |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for arm, row in summary["per_arm"].items():
+            values = " | ".join(
+                str(row[key])
+                for key in (
+                    "draws",
+                    "format_compliant",
+                    "schema_extractable",
+                    "domain_valid",
+                    "material_feasible",
+                    "physical_pass",
+                    "format_specific_pass",
+                    "historical_strict_pass",
+                )
+            )
+            lines.append(f"| {arm} | {values} |")
+        lines += [
+            "",
+            "The JSON summary includes per-draw verification, strata, concentration, violations, lengths and compute.",
+            "",
+        ]
+        return "\n".join(lines)
     label = "Synthetic CPU fixture" if summary["synthetic"] else "Inference evaluation"
     lines = [
         f"# {label}",

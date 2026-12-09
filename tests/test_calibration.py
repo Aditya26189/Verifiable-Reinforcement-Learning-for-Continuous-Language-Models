@@ -8,6 +8,7 @@ from continuous_rlvr.archive import export_run, verify_archive
 from continuous_rlvr.calibration import calibration_messages, calibration_verdict
 from continuous_rlvr.codec import canonical, read_json
 from continuous_rlvr.config import CALIBRATION_BARE_JSON, CALIBRATION_WRAPPED, Config
+from continuous_rlvr.evaluate import evaluate, markdown
 from continuous_rlvr.generation import Generation
 from continuous_rlvr.tasks import generate_panel
 
@@ -67,7 +68,11 @@ def test_calibration_prompt_archive_and_resume(scratch, monkeypatch):
                 "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n"
                 f"{prompt}<|im_end|>\n<|im_start|>assistant\n<think></think>"
             )
-            return replace(probe, rendered_prompt=rendered)
+            design = _beam.minimum_design(task.beam, "Al6061-T6")
+            response = canonical(
+                {"material": design.material, "b_mm": design.width, "h_mm": design.height}
+            ).decode()
+            return replace(probe, rendered_prompt=rendered, response=response)
 
     monkeypatch.setattr(sigma, "load_backend", lambda snapshot: StubBackend())
     run.prepare(work, config, tasks, b"# Frozen calibration fixture\n")
@@ -78,6 +83,13 @@ def test_calibration_prompt_archive_and_resume(scratch, monkeypatch):
     full = scratch / "complete.zip"
     assert export_run(work, full)["complete"]
     assert verify_archive(full)["regraded"] == 8
+    grades = evaluate(run.Run.open(work))
+    bare = grades["per_arm"][CALIBRATION_BARE_JSON]
+    wrapped = grades["per_arm"][CALIBRATION_WRAPPED]
+    assert bare["physical_pass"] == wrapped["physical_pass"] == 4
+    assert bare["format_specific_pass"] == 4 and wrapped["format_specific_pass"] == 0
+    assert wrapped["historical_strict_pass"] == 0 and wrapped["material_counts"] == {"Al6061-T6": 4}
+    assert len(grades["per_draw"]) == 8 and "Historical strict pass" in markdown(grades)
     prompts = work / "prompts.jsonl"
     prompts.write_bytes(prompts.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="Frozen input hash"):
