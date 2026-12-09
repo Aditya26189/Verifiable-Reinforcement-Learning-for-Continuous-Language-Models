@@ -1,6 +1,21 @@
-# Continuous language model RLVR
+# Continuous Language Generation Under Verifiable Constraints
 
-Can continuous text generation recover a correct design when a constraint makes its preferred material infeasible? This project builds paired cantilever tasks, enumerates viable materials with an exact rational solver, and measures strict correctness, correct-mode coverage and inference cost. The first candidate is the pinned NVIDIA Sigma 3B Instruct release. [Current gates and evidence](docs/STATUS.md)
+How does a diffusion language model respond when a constraint rules out a previously feasible design? This project pairs cantilever tasks that differ only in their mass cap, certifies each feasible material and dimensions with an exact rational oracle, and measures how NVIDIA Sigma 3B Instruct responds. The current studies evaluate frozen checkpoints and inference settings.
+
+## Verified evidence
+
+| Study | Result |
+| --- | --- |
+| Legacy held-out evaluation | All 2,400 verdicts reproduced. On titanium-infeasible tasks, `v4_s5` chose titanium in 156/160 draws and passed 0/160. The paired intervals quantify task uncertainty for the compared checkpoints. [Legacy closure](legacy/CLOSURE.md) |
+| Sigma native GPU smoke | The pinned checkpoint generated in BF16 on one A100. All 16 draws regraded and the repeated seed reproduced all 256 raw token IDs on the arithmetic probe. Median synchronized latency was 6.40 s and peak reserved VRAM was 7.38 GiB. [G2 report](docs/EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
+| Sigma sizing baseline | The 16 G2 beam outputs omitted the required tags and all selected aluminum. Adding the tags recovered every parse and yielded 0/16 exact physical passes. [Output audit](docs/EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
+| Next experiment | The calibration freezes 64 draws across 16 fresh tasks and two prompt formats. Native execution awaits an authorized allocation. G3 is on hold pending baseline competence. [Current status](docs/STATUS.md) |
+
+## Experimental design
+
+Within a family, force, length, safety factor and deflection limit stay fixed. Switch pairs remove a material from the solver-certified feasible set. Sham pairs keep that set intact. The scheduler freezes task IDs, arm-specific prompts and independent draw seeds. Archive verification regrades the saved text with the same physical oracle.
+
+The G2.5 calibration compares the original wrapped response instruction with an answer-only JSON instruction. Both use the same checkpoint, tasks and denoising recipe. The analysis records format compliance, viable material selection and actual sizing success for each arm. [Frozen protocol](docs/EXPERIMENTS/sigma-g25-calibration-v1/protocol.md)
 
 ## CPU reproduction
 
@@ -23,8 +38,14 @@ $crl = '.\.venv\Scripts\crl.exe'
 
 The fixture uses scripted completions to exercise regrading across 64 frozen slots. Use fresh output paths when repeating the commands. Exit code 0 means the requested command succeeded, 2 signals invalid input or artifacts, 3 signals an incomplete evaluation or a budget stop, and 4 signals a blocked capability or unsafe resume. `--dry-run` computes a data, schedule or inference plan without creating files or downloading a model.
 
-## Native GPU smoke
+## Repository guide
 
-The smoke uses one native-BF16 CUDA device, pinned public model files, a one-hour wall limit and the same verifier. The exact checkpoint lacks standalone AR weights. This GPU path is prepared and awaits a supported runtime. [Hardware and source audit](docs/LITERATURE/sigma-capabilities.md) · [Portable and Kaggle commands](docs/REPRODUCIBILITY.md)
+| Path | Contents |
+| --- | --- |
+| [src/continuous_rlvr](src/continuous_rlvr) | Exact oracle, task generator, native Sigma adapter and archive verifier |
+| [configs](configs) and [scripts](scripts) | Runnable smoke settings and bounded launchers |
+| [tests](tests) | CPU tests for task generation, scheduling, grading, archive integrity and resume |
+| [docs](docs/README.md) | Protocols, claims, evidence, decisions and execution instructions |
+| [legacy](legacy/README.md) | Frozen Verifier-RL provenance and held-out regrade |
 
-[Execution charter](AGENTS.md) · [Protocol](docs/plan/01_RESEARCH_PROTOCOL.md) · [Independent legacy audit](legacy/README.md)
+For native runs and independent archive verification, use the [reproduction guide](docs/REPRODUCIBILITY.md). For the project chronology and supporting records, see [research milestones](docs/HISTORY.md).
