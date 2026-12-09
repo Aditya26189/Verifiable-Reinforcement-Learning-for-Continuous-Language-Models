@@ -27,6 +27,8 @@ git archive --format=zip --output=sigma-g2-frozen-source.zip \
 
 Verify and unpack the bundle and install the Transformers pin before allocating the GPU where possible. Torch with CUDA must already be installed in the selected environment.
 
+The validated Runpod image used an externally managed system Python. With that image, create a virtual environment with `python -m venv --system-site-packages --without-pip .g2-venv` and activate it before installing the dependency pin. The environment inherits the image's CUDA Torch and pip. [Successful runtime](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
+
 ```bash
 printf '%s  %s\n' 'd063d050897b7556ab9c915000e0783e6154d4bac67136e795edc19fdce33536' \
   'sigma-g2-frozen-source.zip' | sha256sum --check &&

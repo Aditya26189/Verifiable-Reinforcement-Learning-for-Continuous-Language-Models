@@ -2,11 +2,12 @@
 
 | Claim | Status | Evidence and limit |
 | --- | --- | --- |
-| Pinned Sigma 3B Instruct uses 16D latent embeddings and blockwise diffusion. | OBSERVED, static | Review of the pinned files. GPU behavior awaits smoke. [Source audit](LITERATURE/sigma-capabilities.md) |
+| Pinned Sigma 3B Instruct uses 16D latent embeddings and blockwise diffusion. | OBSERVED, static | Review of the pinned files. [Source audit](LITERATURE/sigma-capabilities.md) |
+| The pinned Sigma Instruct run loads and generates natively in BF16 on the tested A100 stack. | OBSERVED | All 16 scheduled generations independently regraded, with exact raw-token repeat on the arithmetic probe. The fixture had 0/16 exact passes. [Native smoke](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | The pinned Instruct release provides a native same-checkpoint AR-only control. | CONTRADICTED | The causal clean prefix supplies cache states and the checkpoint has no learned AR readout. [Source audit](LITERATURE/sigma-capabilities.md) |
 | The ten distilled Sigma exports ship a separate AR readout. | OBSERVED, static | Pinned indexes and representative BF16 shard headers show the tensors. NVIDIA reports greedy AR results, and the published Hugging Face speculative path always drafts with diffusion. A verified standalone stochastic comparison remains open. [Checkpoint audit](LITERATURE/sigma-checkpoint-audit.md) |
 | Verified-reward post-training in continuous language models is an open first. | CONTRADICTED | CEDR, continuous-flow critics, and public SpecFlow-RL artifact metadata overlap the broad claim. [Competing work](LITERATURE/index.md) |
-| A strict mode-availability intervention can reveal a model's failure to switch material. | PROPOSED | Exact mass-cap pairs and sham controls permit a direct test. Real generated outputs are pending. [Decision](DECISIONS/ADR-0002-sigma-comparison.md) |
+| A strict mode-availability intervention can reveal a model's failure to switch material. | PROPOSED | Exact mass-cap pairs and sham controls permit a direct test. The smoke yielded no eligible recovery pairs. [Decision](DECISIONS/ADR-0002-sigma-comparison.md) · [Native smoke](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | The historical Stage B archive fully covers its frozen schedule. | OBSERVED | Exact regrading reproduced all 2,400 verdicts, all material selections and all 27 strict-pass contrasts. [Legacy closure](../legacy/CLOSURE.md) |
 | The v4_s5 checkpoint concentrated on titanium when it was infeasible. | OBSERVED | 156/160 titanium choices and 0/160 strict passes. The fixed-checkpoint comparisons below define the scope. [Legacy closure](../legacy/CLOSURE.md) |
 | Partial-credit shaping caused the v4_s5 effect. | UNKNOWN | A causal training contrast would require matched checkpoints and replicated training seeds. The baseline here is reconstructed, and v4_s4 lacks a seed-matched historical SFT. [Legacy limitations](../legacy/CLOSURE.md#interpretation) |

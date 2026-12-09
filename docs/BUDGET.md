@@ -2,11 +2,13 @@
 
 | Item | Initial allowance | Used in Sigma | Remaining |
 | --- | ---: | ---: | ---: |
-| Inference feasibility and diagnosis | 10 GPU-hours | 0 | 10 GPU-hours |
-| First native smoke, included above | At most 1 GPU-hour | 0 | At most 1 GPU-hour |
-| Paid compute | USD 0 | USD 0 | USD 0 |
+| Inference feasibility and diagnosis | 10 GPU-hours | 0.20 GPU-hours reserved in the ledger | 9.80 GPU-hours |
+| First native smoke, included above | At most 1 GPU-hour | 657.847 s of bounded Runpod allocation time | G2 closed |
+| Paid Runpod G2 | Up to USD 1 for one smoke | USD 0.25155 observed account debit | G2 closed |
 | Post-training | No allocation | 0 | Await G3 and authorization |
 
 The researcher approved the one-GPU-hour G2 smoke. The legacy job completed before Sigma was submitted on 9 December 2026 IST. Kaggle reported 13.25 GPU hours remaining both before and after the v1 failure. This is zero measurable debit at the displayed precision. Version 1 reported the CPU image and ended before loading the model. Its notebook log spans 26.195 s of platform wall time.
 
-The v2 single-L4 request had a 3300 s platform cap. Kaggle acknowledged cancellation by 12:31 IST on 9 December and returned no runtime receipt. The latest quota still showed 13.25 GPU hours remaining. Any next allocation is capped at 3300 s, leaving 300 s within the cumulative smoke ceiling for prior failed setup and platform accounting. Account quota, actual allocation, cold load and per-task CUDA time are recorded separately.
+The v2 single-L4 request had a 3300 s platform cap. Kaggle acknowledged cancellation by 12:31 IST on 9 December and returned no runtime receipt. The latest quota still showed 13.25 GPU hours remaining.
+
+The researcher authorized one Runpod G2 run up to USD 1. The two A40 setup allocations took 176.050 s and 133.522 s from provider start to verified termination. The A100 took 348.274 s under its 1320 s cap. These intervals include startup and are upper bounds on allocated wall time. The successful supervisor recorded 168.532 s including weight setup and export, with 102.663 s of synchronized wall time across beam generations. The final Runpod account check found no project Pods. The observed debit was USD 0.25155. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
