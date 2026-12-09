@@ -2,4 +2,6 @@
 
 The researcher supplied the project charter, the existing Verifier-RL work and the research direction. The exact rational oracle was recovered as an existing project asset. Codex implemented the Sigma-side data, inference harness, analyses and tests, collected public source evidence, regraded the legacy archive and drafted the documentation. Implementation commits use the configured local Git identity.
 
+The researcher authorized the bounded G2 Runpod smoke and supplied the G2.5 calibration directive. Codex audited the saved tokens, implemented and tested the calibration, and organized the milestones from the existing Git history and dated evidence. The prospective trace plan and the calibration decision thresholds await researcher review.
+
 Independent human review of these new decisions, code and claims is pending. Before citing this work, the researcher should reproduce the fixture and explain the AR source check, exact feasibility tests, estimands and controls. Author and release license metadata await an explicit decision.

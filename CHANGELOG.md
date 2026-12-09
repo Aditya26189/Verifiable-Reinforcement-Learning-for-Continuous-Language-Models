@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-09
+
+- Independently reproduced the 2,400 archived legacy verdicts and both primary paired intervals.
+- Validated native BF16 Sigma inference on one Runpod A100 and published the local evidence inventory.
+- Replayed the original prompts and raw tokens to identify the output-format and sizing failures and account for tokens generated after EOS.
+- Froze a 64-draw calibration with two output formats and eight solver-certified families, including three that rule out aluminum under the tightened cap.
+- Updated the README, reproduction guide and project milestones to reflect the measured results and pending calibration.
+
 ## 2026-12-08
 
 - Installed the research charter in a dedicated local Git repository and recorded the initial compute ceiling.
