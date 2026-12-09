@@ -22,9 +22,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--kernel-id", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--allocation-seconds", type=int, default=3600)
     args = parser.parse_args()
     if not re.fullmatch(r"[a-z0-9_-]+/verifier-rl-[a-z0-9-]+", args.kernel_id):
         parser.error("Use the Verifier-RL project account and notebook prefix")
+    if not 600 <= args.allocation_seconds <= 3600:
+        parser.error("--allocation-seconds must be between 600 and 3600")
     root = Path(__file__).resolve().parents[1]
     status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
     if status:
@@ -34,7 +37,7 @@ def main() -> None:
     encoded = base64.b64encode(bundle).decode("ascii")
     digest = hashlib.sha256(bundle).hexdigest()
     source = dedent(f"""\
-        import base64, hashlib, importlib.metadata, io, os, subprocess, sys, time, zipfile
+        import base64, hashlib, importlib.metadata, io, json, os, subprocess, sys, time, zipfile
         from pathlib import Path, PurePosixPath
 
         began = time.monotonic()
@@ -50,6 +53,11 @@ def main() -> None:
                     raise ValueError("Unsafe source bundle path")
             archive.extractall(root)
         os.environ["CRL_BUNDLED_COMMIT"] = {commit!r}
+        sys.path.insert(0, str(root / "src"))
+        from continuous_rlvr.provenance import runtime_identity
+
+        runtime = runtime_identity(probe_gpu=True)
+        print("SIGMA_ACCELERATOR_RECEIPT " + json.dumps(runtime, sort_keys=True), flush=True)
         import torch
         if torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported(including_emulation=False):
             raise RuntimeError("This notebook requires one native-BF16 CUDA GPU")
@@ -64,7 +72,7 @@ def main() -> None:
                 [sys.executable, "-m", "pip", "install", "-r", str(root / "requirements-gpu.txt")],
                 check=True, timeout=600,
             )
-        remaining = 3500 - int(time.monotonic() - began)
+        remaining = {args.allocation_seconds - 100} - int(time.monotonic() - began)
         subprocess.run([
             sys.executable, str(root / "scripts/run_sigma_smoke.py"),
             "--snapshot", "/kaggle/temp/sigma-snapshot",
