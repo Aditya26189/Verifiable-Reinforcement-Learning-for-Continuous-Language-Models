@@ -34,3 +34,9 @@ After G2, record the exact model revision and settings, hardware and runtime fin
 | Precise null or harm, or reliable infeasibility of completing the panel within the cap | Report it and close this comparison. |
 
 Treat the screening threshold as a relevance floor. Transfer requires fresh samples and a second task domain. The current execution authorization covers the G2 inference smoke.
+
+## Mechanistic trace after native validation
+
+The pinned sampler passes the current 16D block state and noise level to `_denoise_block` and receives conditional vocabulary logits, the guided update estimate, the conditional self-conditioning mean and the evaluation count. The logits include the analytic output prior, which is applied after the bare diffusion-head module returns. Tokens are committed only at the final readout. A read-only wrapper around this method could capture a few fixed checkpoints per block and return the original tensors untouched. [Pinned sampler source](https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B-instruct/blob/82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30/modeling_nemotron_labs_sigma.py#L683)
+
+After G2, start with a few predeclared prompt-seed pairs. Compare repeated uninstrumented draws and matched traced draws for exact raw token IDs, stop behavior, RNG consumption and forward counts. Measure trace overhead separately. Only then compare intermediate argmax decodes and selected logit margins at early, middle and final steps. Decode with the prefix committed at that point, record unreadable or ambiguous material choices, and apply the same extraction rule to switch and sham pairs. Test whether precommitment stability or changes predict exact correctness and feasibility response on separate families. The intermediate readouts describe candidate text under evolving latents and an evolving prior. Calibration and any reasoning claim need independent evidence.
