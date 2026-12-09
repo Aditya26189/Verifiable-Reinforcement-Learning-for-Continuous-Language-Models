@@ -13,3 +13,9 @@ For task-level (n) independent draws with (c) successes, the fraction of (k)-sub
 For a base and tightened task, regrade the base answer on tightened physics before inspecting the new answer. Keep the invalidated-correct count as the denominator for recovery. The sample indices define an independent-draw pairing across tasks. The paired bootstrap operates at the beam-family level and preserves related mass changes. Pointwise intervals quantify task-family variation and do not quantify training replicate variation.
 
 Questions to reproduce independently include how to identify a viable width interval at fixed height, why Ti feasibility can change under a mass limit, what the two diversity denominators measure, and how to falsify a claim that latent steering improves verified switching. [Exact tests](../tests/test_tasks.py) · [Metric tests](../tests/test_metrics.py)
+
+## Reading the Sigma calibration
+
+A response can identify a feasible material and still choose dimensions that violate the design domain, stress, deflection or mass. The archived Sigma smoke illustrates this distinction. A wrapper-only regrade recovered all 16 material choices and zero feasible designs. Because the smoke always allowed aluminum, the all-aluminum response cannot establish sensitivity to removing aluminum. The calibration includes three exact tests of that removal. [Output and panel audit](EXPERIMENTS/sigma-g25-calibration-v1/report.md)
+
+In the pinned DDIM-32 recipe, a 256-token completion spans eight blocks. Each of the 33 denoiser calls per block evaluates both guidance branches, so the count is 8 × 33 × 2 = 528. The encoder also handles eight clean-prefix calls, giving 536. The first EOS limited the scored text to 34–35 visible tokens while CUDA timings included all blocks. [Smoke measurements](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
