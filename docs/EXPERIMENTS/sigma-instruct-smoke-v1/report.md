@@ -4,7 +4,7 @@
 
 | Measurement | Observation |
 | --- | --- |
-| Native generations | 16 scheduled draws on eight fixture tasks, all completed at EOS with exact prefix preservation and finite encoder and diffusion-head outputs. |
+| Native generations | 16 scheduled draws on eight fixture tasks. Every response contained EOS, preserved the exact prefix and passed the finite encoder and diffusion-head checks. Each draw used the full 256-token budget. |
 | Seed repeat | The arithmetic probe answered 36 and repeated all 256 raw token IDs exactly at seed `20261208`. |
 | Checkpoint load wall time | 9.503 s initially and 9.494 s on resume. |
 | Synchronized generation wall time | 6.397 s median, 6.541 s p95, 102.663 s across the 16 beam completions. |
@@ -16,6 +16,8 @@
 The returned `sigma_smoke.zip` has SHA-256 `393d1600a71d7a827d534e33371229f6532f3c366c5d433ab2e3ae7c28b3e520`. The local CPU verifier checked every manifest member and independently regraded 16/16 records. The partial ZIP regraded 2/16 and its two records match the completed archive exactly. Both archives have run hash `344071412eade482f93c39dff69d862cda0d4165cdb303b9009357ffb8eb2baa`. The local evidence directory is `runs/verifier-rl-sigma-g2-20261209-142559/`. It contains both archives, verification receipts, resource receipts and the raw log.
 
 ## Output diagnosis
+
+The tokenizer replay placed the first EOS after 34–35 visible tokens and found 220–221 additional raw tokens per draw. The evaluator's EOS label identifies the scoring boundary. Runtime and forward counts include all eight generated blocks. [Tokenizer replay and failure breakdown](../sigma-g25-calibration-v1/report.md)
 
 All 16 decoded outputs were bare JSON with the requested fields and omitted both `<answer>` tags. They all selected `Al6061-T6` and width 50 mm. Heights were 125 mm seven times, 15 mm seven times and 12 mm twice. An exploratory CPU regrade added only the missing wrapper to the exact saved text. It recovered 16/16 parses and 16/16 feasible-material selections. The exact sizing oracle still passed 0/16. Seven draws failed the dimension domain, seven failed both stress and deflection, and two failed mass. The archived 0/16 is the prespecified outcome. The absence of correct loose-cap designs leaves no eligible recovery pairs in this smoke. The next scientific decision requires fresh calibration families that can measure format adherence and exact sizing success before a paired G3 freeze.
 
