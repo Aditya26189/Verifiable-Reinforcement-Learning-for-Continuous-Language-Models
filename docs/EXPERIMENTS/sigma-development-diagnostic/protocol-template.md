@@ -1,6 +1,6 @@
 # G3 inference diagnostic template
 
-Drafted 9 December 2026 IST. Complete the numerical freeze after G2 using measured latency, memory, parse and budget evidence. The beam tasks are a controlled test of response to feasibility and a screen for a broader investigation of continuous generation.
+Drafted 9 December 2026 IST. G2 measured native latency and memory, with zero exact sizing successes. Complete the numerical freeze after G2.5 establishes baseline competence and a meaningful recovery denominator. The beam tasks are a controlled test of response to feasibility and a screen for a broader study of continuous generation. [Baseline calibration decision](../sigma-g25-calibration-v1/decision.md)
 
 ## Arms and data
 
@@ -22,7 +22,7 @@ Use disjoint family-level calibration and development panels. Keep feasible mode
 
 Use one prespecified common warm wall-clock allowance `T` per task and recipe, chosen from G2 and separate calibration measurements. Charge synchronized generation time including prompt preparation, cache work, and any output beyond EOS or at the token cap. Report cold load, verifier time and actual forward counts separately. Define success by `T` as any strict pass among outputs completed by the deadline in their prescheduled order. Use measured ordered prefixes so a late or slow generation consumes its budget. Preschedule enough draws for a time-limited comparison. If an arm reaches its recorded draw cap before the time limit without a pass, flag that task as right-censored and bound the paired difference or label the comparison sample-capped. Keep all task families represented and report uncompleted slots and runtime failures separately.
 
-After G2, record the exact model revision and settings, hardware and runtime fingerprint, new family roster and hashes, draws per task, `T`, warm-up and export budgets, and stop rule. Choose the largest complete balanced panel the remaining part of the ten GPU-hour ceiling can support using conservative measured seconds per draw and explicit reserve for setup and export. The 32-task preview supplies a candidate shape. G3 sample sizes and time cutoffs remain open.
+After the calibration decision, record the exact model revision and settings, hardware and runtime fingerprint, new family roster and hashes, draws per task, `T`, warm-up and export budgets, and stop rule. Choose the largest complete balanced panel the remaining part of the ten GPU-hour ceiling can support using conservative measured seconds per draw and explicit reserve for setup and export. The 32-task preview supplies a candidate shape. G3 sample sizes and time cutoffs remain open.
 
 ## Decision rules
 
