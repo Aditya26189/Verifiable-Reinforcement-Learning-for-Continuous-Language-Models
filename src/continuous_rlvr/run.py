@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from .calibration import PROMPT_MANIFEST, calibration_messages, calibration_prompt_bytes
 from .codec import canonical, exact_fields, integer, loads, sha256, utc_now, write_bytes, write_json
 from .config import Config
 from .generation import Backend, Generation, MockBackend, RunBlocked, RunIncomplete
@@ -32,12 +33,15 @@ def plan(config: Config, tasks: list[Task], protocol: bytes) -> tuple[dict[str, 
         raise ValueError("Freeze a nonempty experiment protocol")
     protocol.decode("utf-8")
     draws = schedule(config, tasks)
-    return {
+    files = {
         "config.json": _json_bytes(config.raw),
         "tasks.jsonl": task_bytes(tasks),
         "schedule.json": _json_bytes([asdict(slot) for slot in draws]),
         "protocol.md": protocol,
-    }, draws
+    }
+    if config.purpose == "calibration":
+        files[PROMPT_MANIFEST] = calibration_prompt_bytes(tasks, config.arms)
+    return files, draws
 
 
 def prepare(root: Path, config: Config, tasks: list[Task], protocol: bytes) -> None:
@@ -64,6 +68,8 @@ def run_files(root: Path) -> list[str]:
     if not root.is_dir() or root.is_symlink():
         raise ValueError("Run directory is missing or unsafe")
     files = [*FROZEN_CONTENTS, "freeze.json"]
+    if (root / PROMPT_MANIFEST).exists() or (root / PROMPT_MANIFEST).is_symlink():
+        files.append(PROMPT_MANIFEST)
     for folder, naming in (("records", RECORD_NAME), ("events", EVENT_NAME)):
         directory = root / folder
         if directory.is_symlink():
@@ -107,11 +113,21 @@ class Run:
         )
         if frozen["schema_version"] != "1.0":
             raise ValueError("Unsupported frozen run version")
-        exact_fields(frozen["files"], set(FROZEN_CONTENTS), "Frozen file map")
-        content = {name: read(name) for name in FROZEN_CONTENTS}
+        config_data = read("config.json")
+        if not isinstance(frozen["files"], dict) or frozen["files"].get("config.json") != sha256(
+            config_data
+        ):
+            raise ValueError("Frozen input hash mismatch")
+        config = Config.parse(loads(config_data))
+        frozen_contents = FROZEN_CONTENTS
+        if config.purpose == "calibration":
+            frozen_contents = (*FROZEN_CONTENTS, PROMPT_MANIFEST)
+        if set(frozen_contents) - set(names):
+            raise ValueError("Missing frozen calibration prompts")
+        exact_fields(frozen["files"], set(frozen_contents), "Frozen file map")
+        content = {name: read(name) for name in frozen_contents}
         if {name: sha256(data) for name, data in content.items()} != frozen["files"]:
             raise ValueError("Frozen input hash mismatch")
-        config = Config.parse(loads(content["config.json"]))
         tasks = [parse_task(loads(line)) for line in content["tasks.jsonl"].splitlines()]
         expected, slots = plan(config, tasks, content["protocol.md"])
         if content != expected or frozen["experiment_id"] != config.experiment_id:
@@ -133,7 +149,7 @@ class Run:
             match = RECORD_NAME.fullmatch(name)
             if match:
                 run.records[match[1]] = run.validate_record(match[1], loads(read(name)))
-            elif name not in FROZEN_CONTENTS and name != "freeze.json" and name not in run.events:
+            elif name not in frozen_contents and name != "freeze.json" and name not in run.events:
                 raise ValueError(f"Unrecognized run artifact: {name}")
         for name, event in run.events.items():
             match = EVENT_NAME.fullmatch(name)
@@ -176,7 +192,7 @@ class Run:
                     key != "run"
                     or event.get("event") != "backend_ready"
                     or f"events/{sequence}-run-start.json" not in self.events
-                    or self.config.purpose != "smoke"
+                    or self.config.purpose not in {"smoke", "calibration"}
                 ):
                     raise ValueError("Unexpected GPU probe event")
                 card = event["card_probe"]
@@ -238,7 +254,7 @@ class Run:
             or sha256(canonical(start["runtime"])) != row["runtime_sha256"]
             or row["slot"] != asdict(slot)
             or row["arm"] != asdict(arm)
-            or row["task"] != _task_identity(task)
+            or row["task"] != _task_identity(task, self.config, arm.arm_id)
         ):
             raise ValueError("Result provenance does not match the frozen slot")
         if arm.backend != "mock":
@@ -248,6 +264,15 @@ class Run:
         generation = Generation.parse(row["generation"], self.config, arm)
         if arm.backend == "mock" and generation.rendered_prompt != task.messages[0]["content"]:
             raise ValueError("Mock prompt disagrees with the frozen task")
+        if self.config.purpose == "calibration":
+            messages = calibration_messages(task, arm.arm_id)
+            user_text = messages[0]["content"]
+            expected = (
+                "<|im_start|>system\n<|im_end|>\n<|im_start|>user\n"
+                f"{user_text}<|im_end|>\n<|im_start|>assistant\n<think></think>"
+            )
+            if generation.rendered_prompt != expected:
+                raise ValueError("Rendered calibration prompt differs from the frozen arm")
         if grade(task, generation.response) != row["verdict"]:
             raise ValueError("Independent verifier disagrees with the stored verdict")
         if type(row["verifier_seconds"]) not in {int, float} or row["verifier_seconds"] < 0:
@@ -255,12 +280,15 @@ class Run:
         return row
 
 
-def _task_identity(task: Task) -> dict[str, str]:
+def _task_identity(task: Task, config: Config, arm_id: str) -> dict[str, str]:
+    prompt_sha256 = task.prompt_sha256
+    if config.purpose == "calibration":
+        prompt_sha256 = sha256(canonical(calibration_messages(task, arm_id)))
     return {
         "task_id": task.task_id,
         "family_id": task.family_id,
         "split": task.split,
-        "prompt_sha256": task.prompt_sha256,
+        "prompt_sha256": prompt_sha256,
         "spec_sha256": task.spec_sha256,
     }
 
@@ -424,7 +452,7 @@ def _infer_slot(
             "status": "complete",
             "slot": asdict(slot),
             "run_sha256": run.run_sha256,
-            "task": _task_identity(task),
+            "task": _task_identity(task, run.config, arm.arm_id),
             "arm": asdict(arm),
             "invocation": invocation,
             "runtime_sha256": sha256(canonical(runtime)),

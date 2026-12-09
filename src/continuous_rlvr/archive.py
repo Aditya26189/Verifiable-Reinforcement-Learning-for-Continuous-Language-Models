@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from .calibration import PROMPT_MANIFEST
 from .codec import canonical, exact_fields, loads, publish, sha256
 from .run import EVENT_NAME, FROZEN_CONTENTS, RECORD_NAME, Run, run_files, run_lock
 
@@ -16,7 +17,7 @@ MAX_MEMBERS = 32_768
 
 
 def _known(name: str) -> bool:
-    return name in {*FROZEN_CONTENTS, "freeze.json"} or bool(
+    return name in {*FROZEN_CONTENTS, "freeze.json", PROMPT_MANIFEST} or bool(
         EVENT_NAME.fullmatch(name) or RECORD_NAME.fullmatch(name)
     )
 

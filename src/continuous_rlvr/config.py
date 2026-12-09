@@ -10,6 +10,8 @@ from .codec import exact_fields, integer, read_json
 SIGMA_REPO = "nvidia/Nemotron-Labs-Sigma-3B-instruct"
 SIGMA_REVISION = "82ec3a7ae90ae4b9d50311ae9cc055202b7d0f30"
 ID_PATTERN = re.compile(r"[a-z][a-z0-9-]{0,63}")
+CALIBRATION_WRAPPED = "wrapped-v1"
+CALIBRATION_BARE_JSON = "bare-json-v1"
 # These are the audited card presets. The bare generate() defaults are different.
 SIGMA_PRESETS: dict[str, dict[str, Any]] = {
     "card-ddim-32": {
@@ -120,9 +122,15 @@ class Config:
         if (row["purpose"], backends) not in [
             ("fixture", {"mock"}),
             ("smoke", {"sigma_native"}),
+            ("calibration", {"sigma_native"}),
             ("diagnostic", {"sigma_native"}),
         ]:
             raise ValueError("Incompatible experiment purpose and backends")
+        if row["purpose"] == "calibration" and (
+            {arm.arm_id for arm in arms} != {CALIBRATION_WRAPPED, CALIBRATION_BARE_JSON}
+            or any(arm.setting != "card-ddim-32" for arm in arms)
+        ):
+            raise ValueError("Calibration requires the wrapped and bare-JSON arms at DDIM-32")
         sampling = row["sampling"]
         exact_fields(
             sampling,

@@ -4,6 +4,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
+from .calibration import calibration_messages
 from .codec import file_sha256
 from .config import SIGMA_PRESETS, SIGMA_REPO, SIGMA_REVISION, Arm, Config
 from .generation import Generation, RunBlocked
@@ -187,7 +188,10 @@ class SigmaBackend:
         )
 
     def generate(self, task: Task, slot: Slot, arm: Arm, config: Config) -> Generation:
-        return self._generate(task.messages, slot.seed, config, arm)
+        messages = task.messages
+        if config.purpose == "calibration":
+            messages = calibration_messages(task, arm.arm_id)
+        return self._generate(messages, slot.seed, config, arm)
 
     def model_card_probe(self, config: Config) -> dict[str, Any]:
         arm = config.arms[0]

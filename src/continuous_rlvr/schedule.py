@@ -18,7 +18,12 @@ class Slot:
 
 def schedule(config: Config, tasks: list[Task]) -> list[Slot]:
     splits = {task.split for task in tasks}
-    permitted = {"fixture"} if config.purpose in {"fixture", "smoke"} else {"dev", "calibration"}
+    permitted = {
+        "fixture": {"fixture"},
+        "smoke": {"fixture"},
+        "calibration": {"calibration"},
+        "diagnostic": {"dev", "calibration"},
+    }[config.purpose]
     if len(splits) != 1 or not splits <= permitted:
         raise ValueError("Use a single panel with the appropriate split for this experiment")
     arms = sorted(arm.arm_id for arm in config.arms)
