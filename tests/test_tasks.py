@@ -75,3 +75,15 @@ def test_panel_roundtrip_and_family_separation(panel, scratch):
     row["feasible_modes"] = []
     with pytest.raises(ValueError, match="feasible mode"):
         parse_task(row)
+
+
+def test_aluminum_removal_is_certified_and_calibration_only():
+    base, tight = generate_panel("calibration", 2026120901, 0, 0, aluminum_removal_count=1)
+    assert {"Al6061-T6", "Ti6Al4V"} <= set(base.feasible_modes)
+    counts = _beam.feasible_counts(tight.beam)
+    assert counts["Al6061-T6"] == 0 and counts["Ti6Al4V"] > 0
+    assert tight.feasible_modes == ("Ti6Al4V",)
+    assert base.family_id == tight.family_id
+    assert parse_task(tight.record()) == tight
+    with pytest.raises(ValueError, match="reserved for calibration"):
+        generate_panel("dev", 2026120901, 0, 0, aluminum_removal_count=1)

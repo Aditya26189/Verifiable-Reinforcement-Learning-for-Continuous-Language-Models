@@ -15,6 +15,10 @@ SPLITS = {"fixture", "calibration", "dev", "train", "test"}
 GENERATOR = "beam-mass-pairs-v1"
 MATERIALS = tuple(_beam.MATERIALS)
 DECIMAL = re.compile(r"[0-9]{1,12}(?:\.[0-9]{1,12})?")
+WRAPPED_ANSWER_INSTRUCTION = (
+    'Return one <answer> block containing a JSON object with exactly "material", '
+    '"b_mm", and "h_mm". Any feasible design is accepted.'
+)
 
 
 def _decimal(value: str) -> str:
@@ -37,8 +41,7 @@ def _prompt(spec: dict[str, str]) -> str:
         "against the limit at both F and 1.05 F. Mass is density * b * h * L. "
         "Materials (E GPa, yield MPa, density kg/m^3) are Al6061-T6 (68.9,276,2700), "
         "Steel-A36 (200,250,7850), SS304 (193,215,8000), Ti6Al4V (113.8,880,4430). "
-        'Return one <answer> block containing a JSON object with exactly "material", '
-        '"b_mm", and "h_mm". Any feasible design is accepted.'
+        + WRAPPED_ANSWER_INSTRUCTION
     )
 
 
@@ -87,10 +90,12 @@ def make_task(spec: Any, split: str, stratum: str, case: str, seed: int) -> Task
     if (
         not all(isinstance(label, str) for label in (split, stratum, case))
         or split not in SPLITS
-        or stratum not in {"switch", "sham"}
+        or stratum not in {"switch", "sham", "aluminum-removal"}
         or case not in {"base", "tight"}
     ):
         raise ValueError("Invalid beam split, stratum or mass-cap case")
+    if stratum == "aluminum-removal" and split != "calibration":
+        raise ValueError("Aluminum removal is reserved for calibration")
     integer(seed, "generator seed", 0, 2**63 - 1)
     physics = {key: value for key, value in spec.items() if key != "m_max"}
     family = sha256(canonical(physics))
@@ -153,6 +158,9 @@ def validate_panel(tasks: list[Task]) -> None:
         if base.stratum == "switch":
             if "Ti6Al4V" not in base_modes or tight_modes != {"Al6061-T6"} or len(base_modes) < 2:
                 raise ValueError("Switch family must remove titanium and preserve aluminum")
+        elif base.stratum == "aluminum-removal":
+            if not {"Al6061-T6", "Ti6Al4V"} <= base_modes or tight_modes != {"Ti6Al4V"}:
+                raise ValueError("Aluminum-removal family must switch from both metals to titanium")
         elif base_modes != tight_modes or len(tight_modes) < 2:
             raise ValueError("Sham controls must retain their feasible modes")
 
@@ -163,15 +171,24 @@ def _fixed(value: Fraction, scale: int) -> str:
     return _decimal(f"{numerator // scale}.{numerator % scale:0{digits}d}")
 
 
-def generate_panel(split: str, seed: int, switch_count: int, sham_count: int) -> list[Task]:
+def generate_panel(
+    split: str, seed: int, switch_count: int, sham_count: int, *, aluminum_removal_count: int = 0
+) -> list[Task]:
     """Sample physics and select constraint pairs using the oracle alone."""
     integer(seed, "generator seed", 0, 2**63 - 1)
     integer(switch_count, "switch families", 0, 64)
     integer(sham_count, "sham families", 0, 64)
+    integer(aluminum_removal_count, "aluminum-removal families", 0, 64)
+    if aluminum_removal_count and split != "calibration":
+        raise ValueError("Aluminum removal is reserved for calibration")
     rng = random.Random(seed)
     tasks = []
     physics_seen = set()
-    for stratum, wanted in (("switch", switch_count), ("sham", sham_count)):
+    for stratum, wanted in (
+        ("switch", switch_count),
+        ("sham", sham_count),
+        ("aluminum-removal", aluminum_removal_count),
+    ):
         accepted = 0
         for _ in range(200 * wanted):
             if accepted == wanted:
@@ -198,9 +215,16 @@ def generate_panel(split: str, seed: int, switch_count: int, sham_count: int) ->
                     continue
                 tight = (al + non_al) / 2
                 base = Fraction(11, 10) * max(masses["Ti6Al4V"], tight)
-            else:
+            elif stratum == "sham":
                 tight = Fraction(11, 10) * max(masses.values())
                 base = Fraction(13, 10) * tight
+            else:
+                ti = masses["Ti6Al4V"]
+                non_ti = min(mass for mode, mass in masses.items() if mode != "Ti6Al4V")
+                if non_ti <= Fraction(11, 10) * ti:
+                    continue
+                tight = (ti + non_ti) / 2
+                base = Fraction(11, 10) * al
             for case, cap in (("base", base), ("tight", tight)):
                 tasks.append(
                     make_task({**spec, "m_max": _fixed(cap, 10**6)}, split, stratum, case, seed)

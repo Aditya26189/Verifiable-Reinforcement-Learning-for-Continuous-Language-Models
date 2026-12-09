@@ -37,6 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--seed", type=int, required=True)
     build.add_argument("--switch-families", type=int, required=True)
     build.add_argument("--sham-families", type=int, required=True)
+    build.add_argument("--aluminum-removal-families", type=int, default=0)
     build.add_argument("--out", type=Path, required=True)
     build.add_argument("--dry-run", action="store_true")
     audit = data_command.add_parser("audit", help="check canonical overlap across frozen panels")
@@ -107,7 +108,13 @@ def _execute(args: argparse.Namespace) -> tuple[dict | list, int]:
             "disjoint": True,
         }, 0
     if args.command == "data" and args.data_command == "prepare":
-        tasks = generate_panel(args.split, args.seed, args.switch_families, args.sham_families)
+        tasks = generate_panel(
+            args.split,
+            args.seed,
+            args.switch_families,
+            args.sham_families,
+            aluminum_removal_count=args.aluminum_removal_families,
+        )
         data = task_bytes(tasks)
         if not args.dry_run:
             write_bytes(args.out, data)
