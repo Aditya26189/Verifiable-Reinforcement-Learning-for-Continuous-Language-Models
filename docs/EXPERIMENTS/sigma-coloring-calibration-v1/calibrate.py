@@ -1,7 +1,9 @@
 """Prepare, execute or independently regrade the bounded coloring calibration."""
 
 import argparse
+import signal
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 from statistics import mean, median
 from time import monotonic, perf_counter
@@ -42,6 +44,23 @@ REFERENCE_HASHES = {
     "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
     "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
     "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+}
+T4_REFERENCE = "reference-t4"
+T4_SETTINGS = {
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "device": "cuda:0",
+    "dtype": "float16",
+    "transformers": "5.8.0",
+    "eos_ids": [151645, 151643],
+    "pad_id": 151643,
+    "sampling": SETTINGS["reference"]["sampling"],
+}
+T4_HASHES = {
+    "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "tokenizer.json": REFERENCE_HASHES["tokenizer.json"],
+    "tokenizer_config.json": REFERENCE_HASHES["tokenizer_config.json"],
 }
 MAX_NEW = 64
 MAX_CONTEXT = 4096
@@ -148,20 +167,60 @@ def sigma_config() -> Config:
     )
 
 
-def reference_backend(snapshot):
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+def uniform_baseline(tasks, plan):
+    probabilities = {"panel": {case: [] for case in VARIANTS}}
+    expected_opportunities = Fraction()
+    for slot in plan["slots"]:
+        task = tasks[slot["task_id"]]
+        tier, case = slot["difficulty"], slot["variant"]
+        certificate = plan["certificates"][slot["family_id"]]
+        population = 3 ** (task.vertices - 3)
+        probability = Fraction(len(certificate[f"{case}_modes"]), population)
+        probabilities.setdefault(tier, {variant: [] for variant in VARIANTS})[case].append(
+            probability
+        )
+        probabilities["panel"][case].append(probability)
+        if case == "base":
+            expected_opportunities += Fraction(len(certificate["invalidated_modes"]), population)
+    return {
+        "strict_pass_probability": {
+            tier: {case: str(mean(values)) for case, values in cases.items()}
+            for tier, cases in probabilities.items()
+        },
+        "expected_panel_passes": str(
+            sum(sum(values) for values in probabilities["panel"].values())
+        ),
+        "expected_invalidated_correct_base_draws": str(expected_opportunities),
+    }
 
-    for name, digest in REFERENCE_HASHES.items():
+
+def check_t4(runtime):
+    devices = runtime["devices"]
+    if not devices or devices[0]["compute"] != [7, 5] or not devices[0]["name"].endswith(" T4"):
+        raise ValueError("The reference requires a Tesla T4 at CUDA index zero")
+    if runtime["transformers"] != T4_SETTINGS["transformers"]:
+        raise ValueError("The T4 reference requires the frozen Transformers version")
+
+
+def reference_backend(snapshot, use_t4=False):
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
+
+    settings = T4_SETTINGS if use_t4 else SETTINGS["reference"]
+    hashes = T4_HASHES if use_t4 else REFERENCE_HASHES
+    for name, digest in hashes.items():
         if file_sha256(snapshot / name) != digest:
             raise ValueError(f"Reference asset hash differs: {name}")
-    torch.set_num_threads(SETTINGS["reference"]["threads"])
+    if use_t4:
+        torch.cuda.set_device(0)
+    else:
+        torch.set_num_threads(settings["threads"])
     tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True)
     model, info = AutoModelForCausalLM.from_pretrained(
         snapshot,
         local_files_only=True,
         use_safetensors=True,
-        dtype=torch.float32,
+        dtype=getattr(torch, settings["dtype"]),
         attn_implementation="eager",
         output_loading_info=True,
     )
@@ -170,7 +229,13 @@ def reference_backend(snapshot):
         for key in ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
     ):
         raise ValueError("The reference model reported a weight loading discrepancy")
-    model.eval()
+    model.to(settings["device"]).eval()
+    if use_t4:
+        model.generation_config = GenerationConfig(
+            eos_token_id=settings["eos_ids"],
+            pad_token_id=settings["pad_id"],
+            use_cache=True,
+        )
     eos = model.generation_config.eos_token_id
     eos_ids = {eos} if isinstance(eos, int) else set(eos)
 
@@ -181,11 +246,28 @@ def reference_backend(snapshot):
         prompt_ids = tokens.input_ids[0].tolist()
         if len(prompt_ids) + MAX_NEW > MAX_CONTEXT:
             raise ValueError("Reference context cap exceeded")
-        with torch.inference_mode(), torch.random.fork_rng(devices=[]):
-            torch.random.default_generator.manual_seed(seed)
-            output = model.generate(
-                **tokens, max_new_tokens=MAX_NEW, **SETTINGS["reference"]["sampling"]
-            )[0].tolist()
+        measurements = {}
+        if use_t4:
+            tokens = tokens.to(settings["device"])
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
+            begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        with torch.inference_mode(), torch.random.fork_rng(devices=[0] if use_t4 else []):
+            if use_t4:
+                torch.cuda.manual_seed(seed)
+                begin.record()
+            else:
+                torch.random.default_generator.manual_seed(seed)
+            output = model.generate(**tokens, max_new_tokens=MAX_NEW, **settings["sampling"])[0]
+        if use_t4:
+            end.record()
+            torch.cuda.synchronize()
+            measurements = {
+                "cuda_ms": float(begin.elapsed_time(end)),
+                "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
+                "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
+            }
+        output = output.tolist()
         if output[: len(prompt_ids)] != prompt_ids:
             raise ValueError("Reference generation altered its prompt")
         raw = output[len(prompt_ids) :]
@@ -198,6 +280,7 @@ def reference_backend(snapshot):
             "raw_response": tokenizer.decode(raw, skip_special_tokens=False),
             "eos_index": stop,
             "wall_seconds": perf_counter() - start,
+            **measurements,
         }
 
     return generate
@@ -209,12 +292,11 @@ def execute(tasks, plan, model, snapshot, out):
         raise ValueError("Run from the committed calibration source")
     start = monotonic()
     runtime = runtime_identity(probe_gpu=True)
+    gpu = model != "reference"
+    if gpu and not hasattr(signal, "setitimer"):
+        raise ValueError("GPU calibration requires the POSIX wall-clock watchdog")
     if model == "sigma":
-        import signal
-
         check_hardware(runtime)
-        if not hasattr(signal, "setitimer"):
-            raise ValueError("Native calibration requires the POSIX wall-clock watchdog")
         config = sigma_config()
         arm = config.arms[0]
         backend = load_backend(snapshot)
@@ -222,8 +304,16 @@ def execute(tasks, plan, model, snapshot, out):
         def generate(messages, seed):
             record = backend._generate(messages, seed, config, arm).record()
             return Generation.parse(record, config, arm).record()
+
+        identity = backend.identity
+    elif model == T4_REFERENCE:
+        check_t4(runtime)
+        generate = reference_backend(snapshot, use_t4=True)
+        identity = {**T4_SETTINGS, "asset_hashes": T4_HASHES}
     else:
         generate = reference_backend(snapshot)
+        identity = SETTINGS[model]
+    seed_key = "reference" if model == T4_REFERENCE else model
     out.mkdir(parents=True, exist_ok=False)
     write_json(
         out / "receipt.json",
@@ -235,11 +325,11 @@ def execute(tasks, plan, model, snapshot, out):
             "plan_sha256": sha256(canonical(plan)),
             "runner_sha256": file_sha256(Path(__file__)),
             "preparation_wall_seconds": monotonic() - start,
-            "backend_identity": backend.identity if model == "sigma" else SETTINGS[model],
+            "backend_identity": identity,
         },
     )
     deadline = monotonic() + INFERENCE_SECONDS - 30
-    if model == "sigma":
+    if gpu:
         # Atomic draw files remain available for regrading after a hard stop.
         signal.signal(signal.SIGALRM, signal.SIG_DFL)
         signal.setitimer(signal.ITIMER_REAL, INFERENCE_SECONDS)
@@ -247,19 +337,20 @@ def execute(tasks, plan, model, snapshot, out):
         if monotonic() >= deadline:
             break
         task = tasks[slot["task_id"]]
-        draw = generate(task.messages, slot["seeds"][model])
+        seed = slot["seeds"][seed_key]
+        draw = generate(task.messages, seed)
         verdict, mode = grade(task, draw["response"])
         write_json(
             out / "draws" / f"{slot['slot_id']}.json",
             {
                 "slot": slot,
-                "seed": slot["seeds"][model],
+                "seed": seed,
                 "generation": draw,
                 "verdict": verdict,
                 "mode": mode,
             },
         )
-    if model == "sigma":
+    if gpu:
         signal.setitimer(signal.ITIMER_REAL, 0)
     result = regrade(tasks, plan, out)
     write_json(out / "regrade.json", result)
@@ -270,8 +361,13 @@ def execute(tasks, plan, model, snapshot, out):
 def regrade(tasks, plan, out):
     receipt = read_json(out / "receipt.json")
     model = receipt["model"]
-    if model not in SETTINGS or receipt["plan_sha256"] != sha256(canonical(plan)):
+    if model not in (*SETTINGS, T4_REFERENCE) or receipt["plan_sha256"] != sha256(canonical(plan)):
         raise ValueError("The receipt differs from the frozen model or plan")
+    seed_key = "reference" if model == T4_REFERENCE else model
+    if model == T4_REFERENCE:
+        check_t4(receipt["runtime"])
+        if receipt["backend_identity"] != {**T4_SETTINGS, "asset_hashes": T4_HASHES}:
+            raise ValueError("T4 reference identity differs from the frozen runtime")
     by_slot = {slot["slot_id"]: slot for slot in plan["slots"]}
     draws = {}
     elapsed = []
@@ -280,7 +376,7 @@ def regrade(tasks, plan, out):
     for path in (out / "draws").glob("*.json"):
         record = read_json(path)
         slot = by_slot.get(path.stem)
-        if slot is None or slot != record["slot"] or slot["seeds"][model] != record["seed"]:
+        if slot is None or slot != record["slot"] or slot["seeds"][seed_key] != record["seed"]:
             raise ValueError("Unexpected or altered slot")
         task = tasks[slot["task_id"]]
         verdict, mode = grade(task, record["generation"]["response"])
@@ -337,8 +433,8 @@ def regrade(tasks, plan, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("freeze", "run", "verify"))
-    parser.add_argument("--model", choices=SETTINGS)
+    parser.add_argument("action", choices=("freeze", "run", "verify", "baseline"))
+    parser.add_argument("--model", choices=(*SETTINGS, T4_REFERENCE))
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
@@ -349,6 +445,9 @@ def main():
         return 0
     if canonical(read_json(frozen)) != canonical(plan):
         raise ValueError("Inputs or code disagree with the frozen plan")
+    if args.action == "baseline":
+        print(canonical(uniform_baseline(tasks, plan)).decode())
+        return 0
     if args.out is None:
         parser.error("--out is required for run and verify")
     if args.action == "verify":
