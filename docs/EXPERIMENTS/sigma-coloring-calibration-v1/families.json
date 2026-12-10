@@ -1,0 +1,8 @@
+[
+  {"family_id":"color-easy-01","difficulty":"easy","base_edges":[[1,2],[1,3],[1,4],[2,3],[2,6],[3,4],[3,5]],"switch_edge":[4,5],"sham_edge":[4,6]},
+  {"family_id":"color-easy-02","difficulty":"easy","base_edges":[[1,2],[1,3],[1,6],[2,3],[2,6],[3,5],[4,6],[5,6]],"switch_edge":[1,4],"sham_edge":[3,4]},
+  {"family_id":"color-easy-03","difficulty":"easy","base_edges":[[1,2],[1,3],[1,5],[2,3],[2,4],[3,5],[4,6]],"switch_edge":[5,6],"sham_edge":[4,5]},
+  {"family_id":"color-intermediate-01","difficulty":"intermediate","base_edges":[[1,2],[1,3],[1,6],[2,3],[2,4],[2,5],[3,6],[4,7],[5,7]],"switch_edge":[4,5],"sham_edge":[5,6]},
+  {"family_id":"color-intermediate-02","difficulty":"intermediate","base_edges":[[1,2],[1,3],[1,4],[1,5],[2,3],[2,5],[3,6],[4,7],[5,6],[5,7]],"switch_edge":[3,4],"sham_edge":[3,7]},
+  {"family_id":"color-intermediate-03","difficulty":"intermediate","base_edges":[[1,2],[1,3],[1,4],[1,6],[1,7],[2,3],[3,4],[4,5],[5,7]],"switch_edge":[2,7],"sham_edge":[2,5]}
+]
