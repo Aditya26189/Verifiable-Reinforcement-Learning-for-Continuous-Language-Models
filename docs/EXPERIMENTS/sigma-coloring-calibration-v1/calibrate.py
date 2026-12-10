@@ -210,7 +210,11 @@ def execute(tasks, plan, model, snapshot, out):
     start = monotonic()
     runtime = runtime_identity(probe_gpu=True)
     if model == "sigma":
+        import signal
+
         check_hardware(runtime)
+        if not hasattr(signal, "setitimer"):
+            raise ValueError("Native calibration requires the POSIX wall-clock watchdog")
         config = sigma_config()
         arm = config.arms[0]
         backend = load_backend(snapshot)
@@ -235,6 +239,10 @@ def execute(tasks, plan, model, snapshot, out):
         },
     )
     deadline = monotonic() + INFERENCE_SECONDS - 30
+    if model == "sigma":
+        # Atomic draw files remain available for regrading after a hard stop.
+        signal.signal(signal.SIGALRM, signal.SIG_DFL)
+        signal.setitimer(signal.ITIMER_REAL, INFERENCE_SECONDS)
     for slot in plan["slots"]:
         if monotonic() >= deadline:
             break
@@ -251,6 +259,8 @@ def execute(tasks, plan, model, snapshot, out):
                 "mode": mode,
             },
         )
+    if model == "sigma":
+        signal.setitimer(signal.ITIMER_REAL, 0)
     result = regrade(tasks, plan, out)
     write_json(out / "regrade.json", result)
     print(canonical(result).decode())

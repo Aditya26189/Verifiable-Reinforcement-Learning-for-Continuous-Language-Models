@@ -51,7 +51,7 @@ Retrieve `sigma_smoke.zip` or any partial ZIP, `preflight.json` and `allocation-
 PYTHONPATH=src python -m continuous_rlvr.cli verify --archive evidence/sigma_smoke.zip
 ```
 
-## Calibration on an authorized host
+## Archived G2.5 execution procedure
 
 The G2.5 source package is `runs/sigma-g25-portable.zip`. It contains the pinned source and the already frozen 64-slot plan. Its SHA-256 is `1e849c84dbecfa37cc8bee45a6bf084d0e8e2d82916537e47e11aaf800d5d7fe`. Verify the bundle before extracting it into a fresh directory. On the validated Runpod image, use the inherited-Torch virtual environment described above. Install dependencies before allocation where possible. [Source and run hashes](EXPERIMENTS/sigma-g25-calibration-v1/frozen/artifacts.json)
 
@@ -88,7 +88,35 @@ crl verify --archive sigma-g25-results.zip &&
   crl report --run-dir sigma-g25-returned --out sigma-g25-analysis
 ```
 
-The final arm comparison requires all 64 draws. Preserve the partial archive and its completed-slot count if the allocation ends early.
+The calibration closed at 56 of 64 draws. Preserve the partial archive and its manifest as the final beam evidence. [Closure decision](EXPERIMENTS/sigma-g25-calibration-v1/decision.md)
+
+## Three-coloring calibration
+
+The panel, schema, schedules and solver certificates are frozen. Run from a clean checkout. Set `--snapshot` to the local pinned model directory and set `--out` to a fresh path. The reference uses the cached Qwen snapshot documented in the protocol. Verification requires neither model weights nor a GPU. [Frozen coloring protocol](EXPERIMENTS/sigma-coloring-calibration-v1/protocol.md)
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path src).Path
+$pilot = 'docs/EXPERIMENTS/sigma-coloring-calibration-v1/calibrate.py'
+$reference = Join-Path $env:USERPROFILE '.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775'
+python $pilot run --model reference --snapshot $reference --out runs/coloring-reference
+python $pilot verify --out runs/coloring-reference
+```
+
+For native Sigma, use the reviewed Torch 2.11.0 and Transformers 5.17.0 stack on a compatible authorized free Linux GPU. Stage the verified snapshot before allocating GPU time. Use a provider-side expiry of at most 20 minutes including provisioning. Size the outer timeout to the time remaining after provisioning, leaving two minutes for export and cleanup. The runner arms a separate 600-second inference watchdog after model load.
+
+```bash
+export PYTHONPATH="$PWD/src"
+pilot=docs/EXPERIMENTS/sigma-coloring-calibration-v1/calibrate.py
+status=0
+timeout --signal=INT --kill-after=5s "$CRL_COLORING_EXECUTION_SECONDS" \
+  python "$pilot" run --model sigma --snapshot "$SIGMA_SNAPSHOT" --out runs/coloring-sigma || status=$?
+if test -f runs/coloring-sigma/receipt.json; then
+  python "$pilot" verify --out runs/coloring-sigma
+fi
+test "$status" -eq 0
+```
+
+Collect the whole run directory and preserve the receipt and all atomic draw files, including a partial prefix. The CPU reference records model and prompt identities independently of the Sigma runner. The local tokenizer preflight confirmed that all 18 Sigma prompts fit at 133–153 input tokens plus the 64-token output cap. The block-stop path remains an isolated audit. [EOS audit](EXPERIMENTS/sigma-coloring-calibration-v1/eos-audit.md)
 
 ## Kaggle staging
 
