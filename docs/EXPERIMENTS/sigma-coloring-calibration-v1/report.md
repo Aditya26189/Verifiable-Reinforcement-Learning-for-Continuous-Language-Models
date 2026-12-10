@@ -31,3 +31,18 @@ Fix the three anchored colors and draw each remaining color independently and un
 | Sham | 4/27 | 2/27 | **1/9** |
 
 The full 36-draw schedule has an expected `88/27` strict passes under uniform guessing. The 12 base draws have an expected `20/27` instances of a correct base assignment that the switch invalidates. The exact verifier reproduced all nine rates by checking every one of the 972 anchored assignments across the 18 graphs. Reproduce the certificate-based calculation with `calibrate.py baseline`. [Frozen solution sets](freeze.json)
+
+## Qwen2.5-1.5B on T4, original prompts
+
+The FP16 worker loaded the pinned checkpoint. The first draw failed at `torch.multinomial` with invalid probabilities, leaving zero saved slots. The archive has three verified entries. The FP32 recovery completed all 36 draws and returned 40 verified archive entries. It used the same checkpoint, graph prompts, seeds and 64-token cap. [Runtime freeze and failure record](reference-t4.md) · [Archive hashes](../../EVIDENCE.md)
+
+| Outcome on the FP32 reference | Easy | Intermediate | Total |
+| --- | ---: | ---: | ---: |
+| Completed draws | 18/18 | 18/18 | 36/36 |
+| Strict passes | 0/18 | 0/18 | 0/36 |
+| Format failures | 18/18 | 18/18 | 36/36 |
+| Invalidated correct base draws | 0 | 0 | 0 |
+
+All 36 answers used a Markdown fence. A representative output was a fenced `[1, 2, 3, 1, 2, 3]` on `color-easy-01-base`, draw zero. Thirty-two had a complete standalone fenced array, and two reached the output cap without EOS. Stripping the fence for diagnosis yielded six exact passes in 16 easy arrays and zero in 16 intermediate arrays. That diagnostic left the strict verdicts unchanged and motivates the one frozen worked-example revision. [Worked-example protocol](reference-t4.md#one-worked-example-revision)
+
+The FP32 run measured 1.029 s median end-to-end and 1.027 s median CUDA generation latency, with 40.598 s total draw time and 6.219 GB peak allocated model-process VRAM. The notebook worker took 121.888 s including setup. Kaggle allocated two T4s, with inference on `cuda:0`. The account reported 136.914 s and 139.553 s of quota consumption for the FP16 and FP32 allocations, respectively, and disabled paid scaling. [Budget ledger](../../BUDGET.md)

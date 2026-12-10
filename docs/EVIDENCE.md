@@ -15,6 +15,7 @@ Paths below are relative to the Sigma repository. Raw ZIPs and logs live in the 
 | Committed EOS audit receipt | `runs/sigma-coloring-eos-audit-v1.json` | `33b22391ab7d7bfafc5fe0706df8cdcd99056a3a73c66ede66e8a482de89c65c` |
 | Coloring reference partial evidence, 28/36 draws | `runs/coloring-calibration-reference-v1.zip` | `fbb67840f60bba4ec1174e87b297a6d2ba499ec899f637cee2bb764614451840` |
 | Coloring T4 FP16 failure receipt, 0/36 draws | `runs/coloring-kaggle-t4-v1-returned/coloring-t4-results.zip` | `68e5e2eee0fa271ababc8bc8da412f418ebbf0453b29260060e389c47ffaf2c9` |
+| Coloring T4 FP32 reference, original prompts, 36/36 draws | `runs/coloring-kaggle-t4-fp32-returned/coloring-t4-results.zip` | `b415b5bc705e4618354981042944d601fcb728ab71dbaaa5d2ab74c5d3ed80c3` |
 
 From a repository shell with the package installed, verify the smoke archive, calibration plan and returned calibration archive.
 

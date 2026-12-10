@@ -47,6 +47,7 @@ REFERENCE_HASHES = {
 }
 T4_REFERENCE = "reference-t4"
 T4_FP32_REFERENCE = "reference-t4-fp32"
+T4_EXAMPLE_REFERENCE = "reference-t4-fp32-example-v1"
 T4_SETTINGS = {
     "repo": "Qwen/Qwen2.5-1.5B-Instruct",
     "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
@@ -63,7 +64,19 @@ T4_HASHES = {
     "tokenizer.json": REFERENCE_HASHES["tokenizer.json"],
     "tokenizer_config.json": REFERENCE_HASHES["tokenizer_config.json"],
 }
-T4_MODELS = {T4_REFERENCE: T4_SETTINGS, T4_FP32_REFERENCE: {**T4_SETTINGS, "dtype": "float32"}}
+T4_MODELS = {
+    T4_REFERENCE: T4_SETTINGS,
+    T4_FP32_REFERENCE: {**T4_SETTINGS, "dtype": "float32"},
+    T4_EXAMPLE_REFERENCE: {**T4_SETTINGS, "dtype": "float32", "prompt": "worked-example-v1"},
+}
+EXAMPLE_PREFIX = (
+    "Use plain JSON for the answer. The first non-whitespace character must be [ and "
+    "the last must be ]. Do not add Markdown, code fences, or an explanation.\n\n"
+    "Worked example: vertices 1 through 4, edges (1,2), (1,3), (1,4), (2,3), (2,4). "
+    "Vertices 1, 2, and 3 keep colors 1, 2, and 3. The answer is this line:\n"
+    "[1,2,3,3]\n\nNow solve the separate graph below.\n"
+)
+EXAMPLE_PROMPTS_SHA256 = "e92d2ec23f1c1a7b557a8e7853f97cd958163f07b73a18c5e5744c682bb772e6"
 MAX_NEW = 64
 MAX_CONTEXT = 4096
 INFERENCE_SECONDS = 600
@@ -196,6 +209,18 @@ def uniform_baseline(tasks, plan):
     }
 
 
+def prompts_for(plan, model):
+    if model != T4_EXAMPLE_REFERENCE:
+        return plan["prompts"]
+    prompts = {
+        task: [{"role": "user", "content": EXAMPLE_PREFIX + messages[0]["content"]}]
+        for task, messages in plan["prompts"].items()
+    }
+    if sha256(canonical(prompts)) != EXAMPLE_PROMPTS_SHA256:
+        raise ValueError("The worked-example prompts disagree with the frozen digest")
+    return prompts
+
+
 def check_t4(runtime):
     devices = runtime["devices"]
     if not devices or devices[0]["compute"] != [7, 5] or not devices[0]["name"].endswith(" T4"):
@@ -293,6 +318,7 @@ def execute(tasks, plan, model, snapshot, out):
     source = source_identity()
     if not source["commit"] or source["dirty"]:
         raise ValueError("Run from the committed calibration source")
+    prompts = prompts_for(plan, model)
     start = monotonic()
     runtime = runtime_identity(probe_gpu=True)
     gpu = model != "reference"
@@ -329,6 +355,7 @@ def execute(tasks, plan, model, snapshot, out):
             "runner_sha256": file_sha256(Path(__file__)),
             "preparation_wall_seconds": monotonic() - start,
             "backend_identity": identity,
+            "prompt_sha256": sha256(canonical(prompts)),
         },
     )
     deadline = monotonic() + INFERENCE_SECONDS - 30
@@ -341,7 +368,7 @@ def execute(tasks, plan, model, snapshot, out):
             break
         task = tasks[slot["task_id"]]
         seed = slot["seeds"][seed_key]
-        draw = generate(task.messages, seed)
+        draw = generate(prompts[task.task_id], seed)
         verdict, mode = grade(task, draw["response"])
         write_json(
             out / "draws" / f"{slot['slot_id']}.json",
@@ -371,6 +398,9 @@ def regrade(tasks, plan, out):
         check_t4(receipt["runtime"])
         if receipt["backend_identity"] != {**T4_MODELS[model], "asset_hashes": T4_HASHES}:
             raise ValueError("T4 reference identity differs from the frozen runtime")
+    if model == T4_EXAMPLE_REFERENCE:
+        if receipt.get("prompt_sha256") != sha256(canonical(prompts_for(plan, model))):
+            raise ValueError("The receipt does not identify the frozen worked-example prompts")
     by_slot = {slot["slot_id"]: slot for slot in plan["slots"]}
     draws = {}
     elapsed = []
