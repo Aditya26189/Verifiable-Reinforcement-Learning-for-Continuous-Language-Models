@@ -64,6 +64,6 @@ The revised run measured 0.857 s median end-to-end latency, 0.855 s median CUDA 
 
 ## Decision after the T4 runs
 
-**HOLD the native trajectory study. Close the reference prompt-development cycle.** The revised reference missed 9/18 easy and 4/18 intermediate strict passes after the formatting failure was resolved. This does not establish panel accessibility or measure Sigma competence. Preserve the original native 36-slot calibration, including its checkpoint, denoising recipe, prompts, seeds and thresholds. Both observed T4 devices lacked native BF16 and the local runtime had no CUDA device. A compatible authorized allocation remains the concrete execution dependency.
+**HOLD the native trajectory study. Close the reference prompt-development cycle.** The revised reference fell below the thresholds of 9/18 easy and 4/18 intermediate strict passes after it resolved the formatting failures. Sigma's coloring performance remains unknown. Preserve the original native 36-slot calibration, including its checkpoint, denoising recipe, prompts, seeds and thresholds. Both observed T4 devices lacked native BF16 and the local runtime had no CUDA device. A compatible authorized allocation remains the concrete execution dependency.
 
 The mechanistic and committed-EOS GPU work remain gated. The alternative continuous-checkpoint audit is conditional on a native Sigma failure on a demonstrably accessible panel. The reference result supports no decision about continuous architecture. [Native protocol](protocol.md) · [EOS audit](eos-audit.md)
