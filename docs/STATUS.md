@@ -1,6 +1,6 @@
 # Project status
 
-Updated 9 December 2026 IST. Branch `research/continuous-rlvr`. The G2.5 execution bundle uses source commit `a480adde5e857041d5c63fa9d3f11ac675ccbcec`.
+Updated 10 December 2026 IST. Branch `research/continuous-rlvr`. The G2.5 execution bundle uses source commit `a480adde5e857041d5c63fa9d3f11ac675ccbcec`.
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ For later free allocations, a faculty-supervised lab workstation remains a candi
 
 ## Resources
 
-The next execution is the frozen G2.5 bundle on one authorized native-BF16 GPU. The previous spending approval covered the completed G2 smoke. G2.5 has no paid allocation. [Calibration procedure](REPRODUCIBILITY.md#calibration-on-an-authorized-host)
+The next execution is the frozen G2.5 bundle on one authorized native-BF16 GPU. CPU preflight confirmed every task–format prompt fits the frozen context limit. The Runpod catalog listed the tested A100 at USD 2.19 per hour on 10 December, and the account listed zero project Pods. A 22-minute allocation projects USD 0.81 including temporary disk. G2.5 awaits its own spending approval or a free compatible allocation. [Calibration procedure](REPRODUCIBILITY.md#calibration-on-an-authorized-host) · [Runpod Pod pricing](https://docs.runpod.io/pods/pricing)
 
 Runpod's final account check showed no project Pods and a cumulative USD 0.25155 debit for the approved G2 work. The ledger reserves 0.20 GPU-hours for the three allocated Pods and timing margin, leaving 9.80 GPU-hours in the inference ceiling. [Budget ledger](BUDGET.md)
 
