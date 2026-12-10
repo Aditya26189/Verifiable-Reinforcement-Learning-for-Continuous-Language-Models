@@ -23,6 +23,8 @@ One A100-SXM4-80GB on Runpod ran the pinned native BF16 stack with Torch 2.11.0+
 
 The raw archive is `runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-results.zip` with SHA-256 `ed18a353dfba08485d32aa79be83334372a99086523a1885c6e4519a3de623dd`. The directory contains both verification receipts, exact missing slot IDs, the runtime receipt and the teardown receipt. [Evidence inventory](../../EVIDENCE.md) · [Compute ledger](../../BUDGET.md)
 
+The external verification reported by the researcher reproduced the 56 failure verdicts, 16 solver-certified feasible-material sets, 56 scheduled slot identities and 179 manifest entries. Local regrading reproduced 72/72 aluminum selections, 72/72 width-50 selections and 0/72 physically valid designs across G2 and G2.5. All G2.5 outputs reached their first EOS in block two. The archive contains 14,336 generated tokens, of which 12,347 follow that EOS.
+
 ## Verified G2 diagnosis
 
 CPU replay matched the exact prompt text, input IDs, raw decoded text and EOS-trimmed answers for all 16 archived draws. The tokenizer assets matched their pinned hashes. The template added an empty system turn, the single user message and an assistant prefix with a closed thinking tag. The 294–296 prompt tokens fit the 4,096-token context with room for the 256-token generation. The prompt included the opening wrapper tag without a literal closing-tag example. The material names and SI conversions matched the oracle, and the prompt had no width-50 example. The prompt listed aluminum first. That ordering and the terse wrapper instruction remain hypotheses for a future study.

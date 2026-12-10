@@ -22,3 +22,4 @@
 ## 2026-12-10 IST
 
 - Ran the approved single A100 calibration. The frozen timeout left eight slots incomplete, and all 56 archived records independently regraded. Bare JSON complied with its output contract on every saved draw. Each arm had zero physical passes and could reach at most four even if every missing draw passed. G3 remains on hold. [Calibration results](EXPERIMENTS/sigma-g25-calibration-v1/report.md) · [Compute ledger](BUDGET.md)
+- Closed cantilever calibration under the researcher's directive. Regraded the archived beam outputs and confirmed aluminum and width 50 on every one of 72 draws, with zero physical passes. Preserved the stopping decision and the original artifacts. [Beam closure](EXPERIMENTS/sigma-g25-calibration-v1/decision.md)
