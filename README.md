@@ -8,8 +8,8 @@ How does a diffusion language model respond when a constraint rules out a previo
 | --- | --- |
 | Legacy held-out evaluation | All 2,400 verdicts reproduced. On titanium-infeasible tasks, `v4_s5` chose titanium in 156/160 draws and passed 0/160. The paired intervals quantify task uncertainty for the compared checkpoints. [Legacy closure](legacy/CLOSURE.md) |
 | Sigma native GPU smoke | The pinned checkpoint generated in BF16 on one A100. All 16 draws regraded and the repeated seed reproduced all 256 raw token IDs on the arithmetic probe. Median synchronized latency was 6.40 s and peak reserved VRAM was 7.38 GiB. [G2 report](docs/EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
-| Sigma sizing baseline | The 16 G2 beam outputs omitted the required tags and all selected aluminum. Adding the tags recovered every parse and yielded 0/16 exact physical passes. [Output audit](docs/EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
-| Next experiment | The calibration freezes 64 draws across 16 fresh tasks and two prompt formats. Native execution awaits an authorized allocation. G3 is on hold pending baseline competence. [Current status](docs/STATUS.md) |
+| Sigma sizing calibration | The run returned 56/64 draws. All 28 bare JSON responses met their requested format. Neither arm produced an exact physical pass in its 28 saved draws. [Calibration report](docs/EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
+| Current decision | G3 is on hold. Each arm would need six successes to open planning and has only four missing draws. [Decision](docs/EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
 
 ## Experimental design
 

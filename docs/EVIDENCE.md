@@ -10,12 +10,14 @@ Paths below are relative to the Sigma repository. Raw ZIPs and logs live in the 
 | G2 partial evidence | `runs/verifier-rl-sigma-g2-20261209-142559/sigma_smoke_partial.zip` | `eee81e79b076a8651de3d0d7480ed90aa63b0fae61f8e8f85b378b33b7bd9910` |
 | G2.5 frozen plan | `runs/sigma-g25-frozen-plan.zip` | `34edc6450e012a7d54ec321c1f02709e429ac16cceaf09ea9bd6a67e364cc2aa` |
 | G2.5 portable execution bundle | `runs/sigma-g25-portable.zip` | `1e849c84dbecfa37cc8bee45a6bf084d0e8e2d82916537e47e11aaf800d5d7fe` |
+| G2.5 partial evidence, 56/64 draws | `runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-results.zip` | `ed18a353dfba08485d32aa79be83334372a99086523a1885c6e4519a3de623dd` |
 
-From a repository shell with the package installed, verify the full G2 archive and the G2.5 plan.
+From a repository shell with the package installed, verify the smoke archive, calibration plan and returned calibration archive.
 
 ```sh
 crl verify --archive runs/verifier-rl-sigma-g2-20261209-142559/sigma_smoke.zip
 crl verify --archive runs/sigma-g25-frozen-plan.zip
+crl verify --archive runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-results.zip
 ```
 
-Expect 16/16 and 0/64 completed draws, respectively. The archive verifier checks hashes and independently regrades the original response text. Use the [legacy regrade procedure](../legacy/README.md) for the earlier archive. The [input registry](INPUTS.json) records model and legacy provenance.
+Expect 16/16 for the smoke, 0/64 for the frozen plan and 56/64 for the calibration archive. The archive verifier checks hashes and independently regrades the original response text. Use the [legacy regrade procedure](../legacy/README.md) for the earlier archive. The [input registry](INPUTS.json) records model and legacy provenance.

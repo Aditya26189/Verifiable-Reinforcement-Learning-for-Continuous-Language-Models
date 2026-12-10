@@ -1,8 +1,27 @@
 # Sigma baseline calibration status
 
-**G3 HOLD.** The calibration is prepared with 16 tasks, eight families, two prompt arms and 64 scheduled slots. There are zero G2.5 generations and zero new GPU or dollar charges. Format compliance, physical correctness, concentration and trace parity for the calibration arms await an authorized allocation. [Frozen protocol](protocol.md) · [Decision](decision.md)
+**G2.5 partial, G3 HOLD.** The single Runpod A100 allocation on 10 December 2026 IST produced 56 of 64 scheduled draws. Local verification matched every frozen input and independently regraded all 56 archived generations. The frozen 720-second inference timeout interrupted one slot. Seven later slots had yet to start. All eight missing slots were second draws from two aluminum-removal families, four per arm. [Frozen protocol](protocol.md) · [Decision](decision.md)
 
 On 10 December 2026 IST, a CPU preflight rendered all 32 frozen task–format prompts with the hash-verified tokenizer. The wrapped prompts used 294–296 input tokens and the bare JSON prompts used 289–291. All fit the frozen context limit with the 256-token generation budget. The staged Runpod loader and worker passed Bash syntax checks, and the transfer payload reconstructed the execution bundle byte-for-byte. [Frozen artifact hashes](frozen/artifacts.json)
+
+## Verified calibration prefix
+
+| Metric on returned draws | Wrapped instruction | Bare JSON instruction |
+| --- | ---: | ---: |
+| Completed and regraded | 28/32 | 28/32 |
+| Complied with the requested format | 0/28 | 28/28 |
+| Schema extractable by the shared evaluator | 28/28 | 28/28 |
+| Dimension domain valid | 20/28 | 7/28 |
+| Selected a feasible material | 24/28 | 24/28 |
+| Exact physical passes | 0/28 | 0/28 |
+
+Every saved response selected aluminum and a 50 mm width. Each arm selected infeasible aluminum on all four of its observed aluminum-removal tightened draws. The most frequent dimensions were 50 × 15 mm for the wrapped arm and 50 × 125 mm for the bare JSON arm, each in 15/28 draws. There were zero physical passes on the eight broad sham draws per arm. These counts describe the observed schedule prefix. The missing slots prevent reporting the full paired comparison. The completed prefix and the four unobserved slots per arm bound each arm to at most four successes, below the six-success G3 planning requirement.
+
+## Run and artifact
+
+One A100-SXM4-80GB on Runpod ran the pinned native BF16 stack with Torch 2.11.0+cu128 and Transformers 5.17.0. The arithmetic probe returned identical raw IDs at the repeated seed. The 56 beam draws took 12.077 s median wall time and 12.075 s median CUDA time, with 528 denoiser and 536 encoder calls per draw. Peak memory was 7.307 GiB allocated and 7.379 GiB reserved. The invocation recorded 717.965 s before interruption. Runpod teardown was verified 870.328 s after provider start.
+
+The raw archive is `runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-results.zip` with SHA-256 `ed18a353dfba08485d32aa79be83334372a99086523a1885c6e4519a3de623dd`. The directory contains both verification receipts, exact missing slot IDs, the runtime receipt and the teardown receipt. [Evidence inventory](../../EVIDENCE.md) · [Compute ledger](../../BUDGET.md)
 
 ## Verified G2 diagnosis
 

@@ -18,3 +18,7 @@
 - Confirmed v2 cancellation and audited both submissions for image pins. Exported the exact portable source archive and reproduced the expected CPU preflight rejection. [Provisioning audit](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) · [Portable execution](REPRODUCIBILITY.md#portable-g2-bundle)
 - Completed the frozen native-BF16 G2 smoke on a Runpod A100 and independently regraded the full and partial archives. Diagnosed the missing output wrappers and reproduced 0/16 feasible dimensions after adding only the tags. Verified that all project Pods terminated and reconciled the approved spend. [Native smoke](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) · [Budget ledger](BUDGET.md)
 - Replayed the G2 tokenizer path, certified aluminum-removal cases and froze 64 calibration draws with paired format arms. The disjoint panel covers eight families and the portable archive verifies with zero completed slots. Held G3 for fresh competence evidence. [Calibration report](EXPERIMENTS/sigma-g25-calibration-v1/report.md) · [Frozen run](EXPERIMENTS/sigma-g25-calibration-v1/frozen/freeze.json)
+
+## 2026-12-10 IST
+
+- Ran the approved single A100 calibration. The frozen timeout left eight slots incomplete, and all 56 archived records independently regraded. Bare JSON complied with its output contract on every saved draw. Each arm had zero physical passes and could reach at most four even if every missing draw passed. G3 remains on hold. [Calibration results](EXPERIMENTS/sigma-g25-calibration-v1/report.md) · [Compute ledger](BUDGET.md)

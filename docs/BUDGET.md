@@ -2,10 +2,10 @@
 
 | Item | Initial allowance | Used in Sigma | Remaining |
 | --- | ---: | ---: | ---: |
-| Inference feasibility and diagnosis | 10 GPU-hours | 0.20 GPU-hours reserved in the ledger | 9.80 GPU-hours |
+| Inference feasibility and diagnosis | 10 GPU-hours | 0.45 GPU-hours reserved in the ledger | 9.55 GPU-hours |
 | First native smoke, included above | At most 1 GPU-hour | 657.847 s of bounded Runpod allocation time | G2 closed |
 | Paid Runpod G2 | Up to USD 1 for one smoke | USD 0.25155 observed account debit | G2 closed |
-| G2.5 baseline calibration | One proposed 22-minute allocation | 0 GPU seconds, USD 0 | Awaiting a compatible allocation |
+| G2.5 baseline calibration | One 22-minute allocation, up to USD 1 | 870.328 s to verified teardown, USD 0.52928 observed debit | Allocation closed |
 | Post-training | No allocation | 0 | Await G3 and authorization |
 
 The researcher approved the one-GPU-hour G2 smoke. The legacy job completed before Sigma was submitted on 9 December 2026 IST. Kaggle reported 13.25 GPU hours remaining both before and after the v1 failure. This is zero measurable debit at the displayed precision. Version 1 reported the CPU image and ended before loading the model. Its notebook log spans 26.195 s of platform wall time.
@@ -14,4 +14,4 @@ The v2 single-L4 request had a 3300 s platform cap. Kaggle acknowledged cancella
 
 The researcher authorized one Runpod G2 run up to USD 1. The two A40 setup allocations took 176.050 s and 133.522 s from provider start to verified termination. The A100 took 348.274 s under its 1320 s cap. These intervals include startup and are upper bounds on allocated wall time. The successful supervisor recorded 168.532 s including weight setup and export, with 102.663 s of synchronized wall time across beam generations. The final Runpod account check found no project Pods. The observed debit was USD 0.25155. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
 
-G2.5 projects 409 s of generation at the G2 median and 419 s at its p95. The 720 s inference limit includes checkpoint loading and an arithmetic seed check. The 1320 s allocation limit reserves a further 600 s for provisioning, dependency setup, snapshot verification, export and shutdown. At the historical A100 rate of USD 2.19/hour plus the same temporary disk, the proposed 22-minute allocation projects about USD 0.81 before tax. A paid run requires its own approval and a live rate check. [Frozen calibration protocol](EXPERIMENTS/sigma-g25-calibration-v1/protocol.md)
+G2.5 projected 409 s for 64 beam generations from G2 timing. The actual median was 12.077 s on this A100. The frozen 720 s inference limit interrupted the run after 56 slots. The Pod started at 10:56:48 IST and teardown was verified at 11:11:19 IST on 10 December 2026. The observed debit after teardown was USD 0.52928 at 11:13:10 IST. The provider's itemized Pod ledger had yet to post a record at that check. Reserve 0.25 GPU-hours for this allocation, rounded up from elapsed time. [Calibration report](EXPERIMENTS/sigma-g25-calibration-v1/report.md)
