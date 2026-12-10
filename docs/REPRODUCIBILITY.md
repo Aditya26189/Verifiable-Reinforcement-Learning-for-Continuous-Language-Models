@@ -100,7 +100,10 @@ $pilot = 'docs/EXPERIMENTS/sigma-coloring-calibration-v1/calibrate.py'
 $reference = Join-Path $env:USERPROFILE '.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775'
 python $pilot run --model reference --snapshot $reference --out runs/coloring-reference
 python $pilot verify --out runs/coloring-reference
+python $pilot baseline
 ```
+
+For the completed T4 versions, verify the archive hash from the evidence inventory, extract into a fresh path, then use the same `verify` action on the extracted `coloring-t4` directory. The regrade enforces each runtime identity and the separately frozen worked-example prompt digest. Both FP32 reference runs retain the original panel seeds and strict oracle. [Evidence inventory](EVIDENCE.md) · [T4 runtime freeze](EXPERIMENTS/sigma-coloring-calibration-v1/reference-t4.md)
 
 For native Sigma, use the reviewed Torch 2.11.0 and Transformers 5.17.0 stack on a compatible authorized free Linux GPU. Stage the verified snapshot before allocating GPU time. Use a provider-side expiry of at most 20 minutes including provisioning. Size the outer timeout to the time remaining after provisioning, leaving two minutes for export and cleanup. The runner arms a separate 600-second inference watchdog after model load.
 

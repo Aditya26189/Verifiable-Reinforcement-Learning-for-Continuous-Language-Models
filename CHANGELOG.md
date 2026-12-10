@@ -5,6 +5,7 @@
 - Closed the frozen beam study and preserved the partial calibration archive.
 - Froze a six-family three-coloring pilot with strict parsing, two exact solvers and a native Sigma competence gate.
 - Tested a committed-block EOS stop on archived IDs and the pinned block loop with synthetic CPU tensors.
+- Verified the free T4 reference archives and exact uniform baseline. Closed the worked-example revision after it missed both competence thresholds.
 
 ## 2026-12-09
 

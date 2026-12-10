@@ -10,7 +10,7 @@ How does a continuous diffusion language model respond when a constraint rules o
 | Sigma native GPU smoke | The pinned checkpoint generated in BF16 on one A100. All 16 draws regraded and the repeated seed reproduced all 256 raw token IDs on the arithmetic probe. Median synchronized latency was 6.40 s and peak reserved VRAM was 7.38 GiB. [G2 report](docs/EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | Sigma sizing calibration | The run returned 56/64 draws. All 28 bare JSON responses met their requested format. Neither arm produced an exact physical pass in its 28 saved draws. [Calibration report](docs/EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
 | Beam closure | Across both Sigma runs, all 72 saved draws chose aluminum and a 50 mm width. Every design failed the physical oracle. Cantilever G3 is closed. [Decision](docs/EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
-| Coloring calibration | Two exact solvers certify 18 graphs in six matched families. A small CPU reference failed the response-format gate on its saved draws. The same pinned Sigma checkpoint is staged for a later competence run. [Report](docs/EXPERIMENTS/sigma-coloring-calibration-v1/report.md) |
+| Coloring calibration | Two exact solvers certify 18 graphs in six matched families. The 1.5B T4 reference reached 5/18 easy and 0/18 intermediate passes after the one worked-example revision. Native Sigma remains staged. [Report](docs/EXPERIMENTS/sigma-coloring-calibration-v1/report.md) |
 
 ## Experimental design
 

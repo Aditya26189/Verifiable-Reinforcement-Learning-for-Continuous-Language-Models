@@ -9,7 +9,7 @@ Updated 10 December 2026 IST. Branch `research/continuous-rlvr`. The G2.5 execut
 | G2 native GPU smoke | PASS | The pinned checkpoint ran in native BF16 on one A100. All 16 archived generations independently regraded. Median synchronized wall time was 6.397 s and peak allocated GPU memory was 7.307 GiB. The frozen strict outcome was 0/16. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | G2.5 baseline calibration | PARTIAL | One A100 produced 56/64 draws before the frozen inference timeout. Every saved draw independently regraded, with 0/28 physical passes per arm. [Calibration report](EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
 | Beam G3 inference diagnostic | CLOSED | Each arm could reach at most four passes, below the threshold of six. The 72 archived beam draws had zero physical passes. [Decision](EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
-| Coloring competence and recovery | REFERENCE PARTIAL, NATIVE STAGED | Two exact solvers certify 18 graphs. The CPU reference produced 28/36 draws, all format failures. Native Sigma awaits evidence of accessibility and a compatible free device. [Report](EXPERIMENTS/sigma-coloring-calibration-v1/report.md) |
+| Coloring competence and recovery | HOLD, NATIVE STAGED | T4 FP32 reference completed 36/36 under each prompt. The one revised prompt produced 5/18 easy passes, 0/18 intermediate passes and one eligible recovery draw. The T4 devices lack native BF16. [Report](EXPERIMENTS/sigma-coloring-calibration-v1/report.md) |
 | G4–G6 training and replication | NOT_STARTED | The first intervention awaits a diagnostic result and authorized training compute. |
 
 ## Verified evidence
@@ -26,8 +26,8 @@ For later free allocations, a faculty-supervised lab workstation remains a candi
 
 ## Resources
 
-Runpod verified termination of the sole G2.5 A100 Pod by 11:11:19 IST. The balance had decreased by USD 0.52928 at 11:13:10 IST and there were zero active calibration Pods. The local reference uses CPU. The two-block Sigma plan requires the reviewed native BF16 stack on one compatible free device. [Compute ledger](BUDGET.md) · [Coloring protocol](EXPERIMENTS/sigma-coloring-calibration-v1/protocol.md)
+Runpod verified termination of the sole G2.5 A100 Pod by 11:11:19 IST. The balance had decreased by USD 0.52928 at 11:13:10 IST. The free Kaggle T4 reference finished by 20:58:19 IST with zero reserved GPU quota. Its FP16 attempt failed at sampling and its two FP32 runs each completed. The native two-block Sigma plan requires a compatible free BF16 device and the reviewed stack. [Compute ledger](BUDGET.md) · [Coloring report](EXPERIMENTS/sigma-coloring-calibration-v1/report.md)
 
-The inference ledger reserves 0.45 GPU-hours across G2 and G2.5, leaving 9.55 GPU-hours under the project ceiling. [Budget ledger](BUDGET.md)
+The inference ledger reserves 0.68 GPU-hours across the Sigma beam stages and the T4 reference, leaving 9.32 GPU-hours under the project ceiling. [Budget ledger](BUDGET.md)
 
-The test suite passed 27 tests, including exact agreement of the coloring solvers, color-permutation checks and graph-shape exclusion. The pinned tokenizer rendered all 18 Sigma graph prompts at 133–153 tokens. The EOS audit matched all archived decodes and all 12 CPU native-loop fixtures. The native GPU parity and latency measurement remain pending. [Reproduction guide](REPRODUCIBILITY.md) · [EOS audit](EXPERIMENTS/sigma-coloring-calibration-v1/eos-audit.md)
+The test suite passed 27 tests. The verifier matched all nine uniform-assignment rates by grading 972 exact assignments. Tokenizer replay matched all 72 completed T4 generations, and archive verification matched all 83 manifest entries across the three T4 returns. The prior EOS audit matched its archived decodes and all 12 CPU native-loop fixtures. Native GPU parity and timing remain pending. [Reproduction guide](REPRODUCIBILITY.md) · [EOS audit](EXPERIMENTS/sigma-coloring-calibration-v1/eos-audit.md)
