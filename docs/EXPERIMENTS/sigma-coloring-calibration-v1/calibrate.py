@@ -37,7 +37,7 @@ SETTINGS = {
     },
 }
 REFERENCE_HASHES = {
-    "config.json": "18e18afcaccafade98daf13a54092904649e1dd4eba8299ab717d5d94ff45",
+    "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
     "generation_config.json": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6",
     "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
     "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
