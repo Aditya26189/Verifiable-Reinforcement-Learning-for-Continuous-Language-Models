@@ -6,6 +6,7 @@
 | First native smoke, included above | At most 1 GPU-hour | 657.847 s of bounded Runpod allocation time | G2 closed |
 | Paid Runpod G2 | Up to USD 1 for one smoke | USD 0.25155 observed account debit | G2 closed |
 | G2.5 baseline calibration | One 22-minute allocation, up to USD 1 | 870.328 s to verified teardown, USD 0.52928 observed debit | Allocation closed |
+| Coloring pilot | One compatible free device, up to 20 minutes if available | 0 new GPU-hours, USD 0 | 10-minute native inference cap |
 | Post-training | No allocation | 0 | Await G3 and authorization |
 
 The researcher approved the one-GPU-hour G2 smoke. The legacy job completed before Sigma was submitted on 9 December 2026 IST. Kaggle reported 13.25 GPU hours remaining both before and after the v1 failure. This is zero measurable debit at the displayed precision. Version 1 reported the CPU image and ended before loading the model. Its notebook log spans 26.195 s of platform wall time.
@@ -15,3 +16,5 @@ The v2 single-L4 request had a 3300 s platform cap. Kaggle acknowledged cancella
 The researcher authorized one Runpod G2 run up to USD 1. The two A40 setup allocations took 176.050 s and 133.522 s from provider start to verified termination. The A100 took 348.274 s under its 1320 s cap. These intervals include startup and are upper bounds on allocated wall time. The successful supervisor recorded 168.532 s including weight setup and export, with 102.663 s of synchronized wall time across beam generations. The final Runpod account check found no project Pods. The observed debit was USD 0.25155. [Smoke evidence](EXPERIMENTS/sigma-instruct-smoke-v1/report.md)
 
 G2.5 projected 409 s for 64 beam generations from G2 timing. The actual median was 12.077 s on this A100. The frozen 720 s inference limit interrupted the run after 56 slots. The Pod started at 10:56:48 IST and teardown was verified at 11:11:19 IST on 10 December 2026. The observed debit after teardown was USD 0.52928 at 11:13:10 IST. The provider's itemized Pod ledger had yet to post a record at that check. Reserve 0.25 GPU-hours for this allocation, rounded up from elapsed time. [Calibration report](EXPERIMENTS/sigma-g25-calibration-v1/report.md)
+
+The coloring reference used local CPU with 30.469 s of preparation and 570.711 s across 28 saved draws. For 36 native Sigma draws, budget 230–435 seconds at the previously measured medians for longer draws. This is a provisional planning range. Hardware setup and export fit within the proposed 20-minute allocation only with a primed snapshot and runtime. The ledger reserves 0.45 GPU-hours and leaves 9.55 GPU-hours remaining. [Coloring protocol](EXPERIMENTS/sigma-coloring-calibration-v1/protocol.md)

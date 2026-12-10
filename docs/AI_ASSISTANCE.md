@@ -5,3 +5,5 @@ The researcher supplied the project charter, the existing Verifier-RL work and t
 The researcher authorized the bounded G2 Runpod smoke and supplied the G2.5 calibration directive. Codex audited the saved tokens, implemented and tested the calibration, and organized the milestones from the existing Git history and dated evidence. The prospective trace plan and the calibration decision thresholds await researcher review.
 
 Independent human review of these new decisions, code and claims is pending. Before citing this work, the researcher should reproduce the fixture and explain the AR source check, exact feasibility tests, estimands and controls. Author and release license metadata await an explicit decision.
+
+The researcher accepted closure of the beam study and supplied external verification counts and the pivot criteria. Codex selected three-coloring, constructed the solver-certified panel, set the prospective competence and recovery thresholds, and implemented the verifier, calibration runner and EOS test. Review of the new panel and thresholds is pending.

@@ -11,6 +11,9 @@ Paths below are relative to the Sigma repository. Raw ZIPs and logs live in the 
 | G2.5 frozen plan | `runs/sigma-g25-frozen-plan.zip` | `34edc6450e012a7d54ec321c1f02709e429ac16cceaf09ea9bd6a67e364cc2aa` |
 | G2.5 portable execution bundle | `runs/sigma-g25-portable.zip` | `1e849c84dbecfa37cc8bee45a6bf084d0e8e2d82916537e47e11aaf800d5d7fe` |
 | G2.5 partial evidence, 56/64 draws | `runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-results.zip` | `ed18a353dfba08485d32aa79be83334372a99086523a1885c6e4519a3de623dd` |
+| Coloring calibration freeze | `docs/EXPERIMENTS/sigma-coloring-calibration-v1/freeze.json` | `24134f9c3089d5eb66e629e4ec0a88d222ac9b8ca8fafcf2a1aeefe63444e98c` |
+| Committed EOS audit receipt | `runs/sigma-coloring-eos-audit-v1.json` | `33b22391ab7d7bfafc5fe0706df8cdcd99056a3a73c66ede66e8a482de89c65c` |
+| Coloring reference partial evidence, 28/36 draws | `runs/coloring-calibration-reference-v1.zip` | `fbb67840f60bba4ec1174e87b297a6d2ba499ec899f637cee2bb764614451840` |
 
 From a repository shell with the package installed, verify the smoke archive, calibration plan and returned calibration archive.
 
@@ -21,3 +24,5 @@ crl verify --archive runs/verifier-rl-sigma-g25-20261210-052640/sigma-g25-result
 ```
 
 Expect 16/16 for the smoke, 0/64 for the frozen plan and 56/64 for the calibration archive. The archive verifier checks hashes and independently regrades the original response text. Use the [legacy regrade procedure](../legacy/README.md) for the earlier archive. The [input registry](INPUTS.json) records model and legacy provenance.
+
+For the coloring reference, the local archive checks verified all 33 manifest entries. A separate pass reproduced each rendered prompt, prompt ID sequence and raw and scored decode with the pinned tokenizer. `calibrate.py verify --out runs/coloring-calibration-reference-v1` independently regrades saved response text and validates the schedule and seeds. [Coloring reproduction guide](REPRODUCIBILITY.md#three-coloring-calibration)

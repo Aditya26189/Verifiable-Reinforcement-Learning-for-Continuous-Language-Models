@@ -1,6 +1,6 @@
 # Continuous Language Generation Under Verifiable Constraints
 
-How does a diffusion language model respond when a constraint rules out a previously feasible design? This project pairs cantilever tasks that differ only in their mass cap, certifies each feasible material and dimensions with an exact rational oracle, and measures how NVIDIA Sigma 3B Instruct responds. The current studies evaluate frozen checkpoints and inference settings.
+How does a continuous diffusion language model respond when a constraint rules out a previously feasible solution? The beam study paired cantilever tasks with exact rational feasibility checks. The next calibration uses three-coloring to test the same NVIDIA Sigma 3B Instruct checkpoint on shorter, enumerable tasks.
 
 ## Verified evidence
 
@@ -9,13 +9,16 @@ How does a diffusion language model respond when a constraint rules out a previo
 | Legacy held-out evaluation | All 2,400 verdicts reproduced. On titanium-infeasible tasks, `v4_s5` chose titanium in 156/160 draws and passed 0/160. The paired intervals quantify task uncertainty for the compared checkpoints. [Legacy closure](legacy/CLOSURE.md) |
 | Sigma native GPU smoke | The pinned checkpoint generated in BF16 on one A100. All 16 draws regraded and the repeated seed reproduced all 256 raw token IDs on the arithmetic probe. Median synchronized latency was 6.40 s and peak reserved VRAM was 7.38 GiB. [G2 report](docs/EXPERIMENTS/sigma-instruct-smoke-v1/report.md) |
 | Sigma sizing calibration | The run returned 56/64 draws. All 28 bare JSON responses met their requested format. Neither arm produced an exact physical pass in its 28 saved draws. [Calibration report](docs/EXPERIMENTS/sigma-g25-calibration-v1/report.md) |
-| Current decision | G3 is on hold. Each arm would need six successes to open planning and has only four missing draws. [Decision](docs/EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
+| Beam closure | Across both Sigma runs, all 72 saved draws chose aluminum and a 50 mm width. Every design failed the physical oracle. Cantilever G3 is closed. [Decision](docs/EXPERIMENTS/sigma-g25-calibration-v1/decision.md) |
+| Coloring calibration | Two exact solvers certify 18 graphs in six matched families. A small CPU reference failed the response-format gate on its saved draws. The same pinned Sigma checkpoint is staged for a later competence run. [Report](docs/EXPERIMENTS/sigma-coloring-calibration-v1/report.md) |
 
 ## Experimental design
 
 Within a family, force, length, safety factor and deflection limit stay fixed. Switch pairs remove a material from the solver-certified feasible set. Sham pairs keep that set intact. The scheduler freezes task IDs, arm-specific prompts and independent draw seeds. Archive verification regrades the saved text with the same physical oracle.
 
 The G2.5 calibration compares the original wrapped response instruction with an answer-only JSON instruction. Both use the same checkpoint, tasks and denoising recipe. The analysis records format compliance, viable material selection and actual sizing success for each arm. [Frozen protocol](docs/EXPERIMENTS/sigma-g25-calibration-v1/protocol.md)
+
+In the coloring pilot, one added edge rules out some valid color partitions. A matched redundant edge preserves every valid partition. The competence and recovery gates determine whether to spend compute on inspecting denoising states. [Domain decision](docs/DECISIONS/ADR-0005-coloring-pilot.md)
 
 ## CPU reproduction
 

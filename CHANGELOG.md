@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10
+
+- Closed the frozen beam study and preserved the partial calibration archive.
+- Froze a six-family three-coloring pilot with strict parsing, two exact solvers and a native Sigma competence gate.
+- Tested a committed-block EOS stop on archived IDs and the pinned block loop with synthetic CPU tensors.
+
 ## 2026-12-09
 
 - Independently reproduced the 2,400 archived legacy verdicts and both primary paired intervals.
