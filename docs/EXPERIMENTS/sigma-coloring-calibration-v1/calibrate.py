@@ -46,6 +46,7 @@ REFERENCE_HASHES = {
     "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
 }
 T4_REFERENCE = "reference-t4"
+T4_FP32_REFERENCE = "reference-t4-fp32"
 T4_SETTINGS = {
     "repo": "Qwen/Qwen2.5-1.5B-Instruct",
     "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
@@ -62,6 +63,7 @@ T4_HASHES = {
     "tokenizer.json": REFERENCE_HASHES["tokenizer.json"],
     "tokenizer_config.json": REFERENCE_HASHES["tokenizer_config.json"],
 }
+T4_MODELS = {T4_REFERENCE: T4_SETTINGS, T4_FP32_REFERENCE: {**T4_SETTINGS, "dtype": "float32"}}
 MAX_NEW = 64
 MAX_CONTEXT = 4096
 INFERENCE_SECONDS = 600
@@ -202,11 +204,12 @@ def check_t4(runtime):
         raise ValueError("The T4 reference requires the frozen Transformers version")
 
 
-def reference_backend(snapshot, use_t4=False):
+def reference_backend(snapshot, model_id="reference"):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
-    settings = T4_SETTINGS if use_t4 else SETTINGS["reference"]
+    use_t4 = model_id in T4_MODELS
+    settings = T4_MODELS[model_id] if use_t4 else SETTINGS["reference"]
     hashes = T4_HASHES if use_t4 else REFERENCE_HASHES
     for name, digest in hashes.items():
         if file_sha256(snapshot / name) != digest:
@@ -306,14 +309,14 @@ def execute(tasks, plan, model, snapshot, out):
             return Generation.parse(record, config, arm).record()
 
         identity = backend.identity
-    elif model == T4_REFERENCE:
+    elif model in T4_MODELS:
         check_t4(runtime)
-        generate = reference_backend(snapshot, use_t4=True)
-        identity = {**T4_SETTINGS, "asset_hashes": T4_HASHES}
+        generate = reference_backend(snapshot, model)
+        identity = {**T4_MODELS[model], "asset_hashes": T4_HASHES}
     else:
         generate = reference_backend(snapshot)
         identity = SETTINGS[model]
-    seed_key = "reference" if model == T4_REFERENCE else model
+    seed_key = "reference" if model in T4_MODELS else model
     out.mkdir(parents=True, exist_ok=False)
     write_json(
         out / "receipt.json",
@@ -361,12 +364,12 @@ def execute(tasks, plan, model, snapshot, out):
 def regrade(tasks, plan, out):
     receipt = read_json(out / "receipt.json")
     model = receipt["model"]
-    if model not in (*SETTINGS, T4_REFERENCE) or receipt["plan_sha256"] != sha256(canonical(plan)):
+    if model not in (*SETTINGS, *T4_MODELS) or receipt["plan_sha256"] != sha256(canonical(plan)):
         raise ValueError("The receipt differs from the frozen model or plan")
-    seed_key = "reference" if model == T4_REFERENCE else model
-    if model == T4_REFERENCE:
+    seed_key = "reference" if model in T4_MODELS else model
+    if model in T4_MODELS:
         check_t4(receipt["runtime"])
-        if receipt["backend_identity"] != {**T4_SETTINGS, "asset_hashes": T4_HASHES}:
+        if receipt["backend_identity"] != {**T4_MODELS[model], "asset_hashes": T4_HASHES}:
             raise ValueError("T4 reference identity differs from the frozen runtime")
     by_slot = {slot["slot_id"]: slot for slot in plan["slots"]}
     draws = {}
@@ -434,7 +437,7 @@ def regrade(tasks, plan, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("freeze", "run", "verify", "baseline"))
-    parser.add_argument("--model", choices=(*SETTINGS, T4_REFERENCE))
+    parser.add_argument("--model", choices=(*SETTINGS, *T4_MODELS))
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()

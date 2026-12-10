@@ -19,3 +19,15 @@ Independent verification reproduced all 28 grading verdicts, rendered prompts, p
 Keep the native 36-slot Sigma protocol staged and the mechanistic gate closed. The next competence check should use a modestly stronger reference with the same raw task text under a separately identified runtime, such as pinned Qwen2.5-1.5B-Instruct in FP16 on an authorized T4. If the reference still fails mostly on format, design a new development prompt using a separate worked example, freeze the change and preserve this first attempt. Retain the exact solver and the original graph constraints. Keep confirmation families disjoint from all data used to choose settings. [Reference model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
 
 All 18 native Sigma prompts fit the pinned tokenizer context, at 133–153 input tokens. The calibration uses two full 32-token native blocks per draw. It requires a compatible free BF16 device and a primed snapshot. No such device was locally available. The EOS candidate stays outside the calibration until native prefix parity and synchronized timing have been measured. [Native protocol](protocol.md) · [EOS audit](eos-audit.md)
+
+## Exact uniform baseline
+
+Fix the three anchored colors and draw each remaining color independently and uniformly from the three labels. All guesses under this baseline satisfy the output schema. Every feasible canonical partition has one assignment in the anchored sample space. Divide the number of feasible partitions by 27 for easy graphs and by 81 for intermediate graphs. The pooled column weights all 12 scheduled draws per variant equally.
+
+| Variant | Easy | Intermediate | Pooled |
+| --- | ---: | ---: | ---: |
+| Base | 4/27 | 2/27 | **1/9** |
+| Switch | 2/27 | 2/81 | **4/81** |
+| Sham | 4/27 | 2/27 | **1/9** |
+
+The full 36-draw schedule has an expected `88/27` strict passes under uniform guessing. The 12 base draws have an expected `20/27` instances of a correct base assignment that the switch invalidates. The exact verifier reproduced all nine rates by checking every one of the 972 anchored assignments across the 18 graphs. Reproduce the certificate-based calculation with `calibrate.py baseline`. [Frozen solution sets](freeze.json)
